@@ -1,7 +1,7 @@
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, CalendarPlus, FileText, Clock, LogOut, Menu, X, ClipboardList, Lock } from "lucide-react";
+import { LayoutDashboard, CalendarPlus, FileText, Clock, LogOut, Menu, X, ClipboardList, Lock, Bot } from "lucide-react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,7 @@ const baseNavItems = [
   { to: "/paciente/agendamento", icon: CalendarPlus, label: "Agendar", gated: true },
   { to: "/paciente/exames", icon: FileText, label: "Exames", gated: true },
   { to: "/paciente/historico", icon: Clock, label: "Histórico", gated: true },
+  { to: "/paciente/amelia", icon: Bot, label: "Amélia", gated: true },
 ];
 
 export default function PacienteLayout() {
