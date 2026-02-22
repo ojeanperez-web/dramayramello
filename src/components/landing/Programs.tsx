@@ -9,12 +9,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 const plans = [
   {
     name: "Essencial",
-    price: "R$ 1.260",
-    period: "/ trimestre",
+    priceId: "price_1T3j4N44m5fEdcfkpnK4Id4i",
+    price: "R$ 530",
+    period: "/ ano",
     badge: false,
     description:
       "Para quem busca acompanhamento contínuo com consultas regulares e suporte digital.",
@@ -29,8 +33,9 @@ const plans = [
   },
   {
     name: "Completo",
-    price: "R$ 1.500",
-    period: "/ trimestre",
+    priceId: "price_1T3j6D44m5fEdcfkdG5yPBbX",
+    price: "R$ 1.250",
+    period: "/ ano",
     badge: true,
     description:
       "O plano mais procurado. Cuidado ampliado com arteterapia e suporte estendido.",
@@ -44,9 +49,10 @@ const plans = [
     buttonVariant: "default" as const,
   },
   {
-    name: "Premium",
-    price: "R$ 1.680",
-    period: "/ trimestre",
+    name: "Cuidado Total",
+    priceId: "price_1T3j8V44m5fEdcfk6geqNzim",
+    price: "R$ 1.700",
+    period: "/ ano",
     badge: false,
     description:
       "Cuidado completo e personalizado para quem quer o melhor acompanhamento possível.",
@@ -55,13 +61,49 @@ const plans = [
       { title: "2 sessões de arteterapia", desc: "Saúde emocional como prioridade." },
       { title: "Suporte prioritário 24h", desc: "Canal direto com a Dra. Mayra." },
     ],
-    buttonText: "Escolher Premium",
+    buttonText: "Escolher Cuidado Total",
     buttonIcon: MoveRight,
     buttonVariant: "outline" as const,
   },
 ];
 
 export function Programs() {
+  const { toast } = useToast();
+  const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+
+  const handleCheckout = async (priceId: string, planName: string) => {
+    setLoadingPlan(priceId);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast({
+          title: "Faça login primeiro",
+          description: "Você precisa estar logado para assinar um plano.",
+          variant: "destructive",
+        });
+        window.location.href = "/login";
+        return;
+      }
+
+      const { data, error } = await supabase.functions.invoke("create-checkout", {
+        body: { priceId },
+      });
+
+      if (error) throw error;
+      if (data?.url) {
+        window.open(data.url, "_blank");
+      }
+    } catch (err: any) {
+      toast({
+        title: "Erro ao iniciar pagamento",
+        description: err.message || "Tente novamente mais tarde.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoadingPlan(null);
+    }
+  };
+
   return (
     <section id="programas" className="py-24">
       <div className="container mx-auto px-4 lg:px-8">
@@ -78,7 +120,7 @@ export function Programs() {
             Escolha o cuidado ideal para você
           </h2>
           <p className="text-muted-foreground mt-4 max-w-2xl mx-auto text-lg">
-            Programas trimestrais pensados para oferecer acompanhamento contínuo e personalizado.
+            Programas anuais pensados para oferecer acompanhamento contínuo e personalizado.
           </p>
         </motion.div>
 
@@ -131,8 +173,11 @@ export function Programs() {
                     <Button
                       variant={plan.buttonVariant}
                       className="w-full gap-2 rounded-full mt-auto"
+                      onClick={() => handleCheckout(plan.priceId, plan.name)}
+                      disabled={loadingPlan === plan.priceId}
                     >
-                      {plan.buttonText} <plan.buttonIcon className="w-4 h-4" />
+                      {loadingPlan === plan.priceId ? "Processando..." : plan.buttonText}{" "}
+                      <plan.buttonIcon className="w-4 h-4" />
                     </Button>
                   </div>
                 </CardContent>
