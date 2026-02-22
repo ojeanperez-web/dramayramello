@@ -206,33 +206,31 @@ export default function PacienteDashboard() {
         )}
 
         {/* Amélia highlight card */}
-        {anamnesisCompleted && (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <Link to="/paciente/amelia">
-              <Card className="group bg-gradient-to-r from-primary/5 via-card to-primary/5 border-primary/15 shadow-sm hover:shadow-md hover:border-primary/30 transition-all cursor-pointer overflow-hidden">
-                <CardContent className="p-6 flex items-center gap-5">
-                  <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/15 transition-colors">
-                    <Bot className="w-7 h-7 text-primary" />
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          <Link to="/paciente/amelia">
+            <Card className="group bg-gradient-to-r from-primary/5 via-card to-primary/5 border-primary/15 shadow-sm hover:shadow-md hover:border-primary/30 transition-all cursor-pointer overflow-hidden">
+              <CardContent className="p-6 flex items-center gap-5">
+                <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/15 transition-colors">
+                  <Bot className="w-7 h-7 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <p className="font-serif font-semibold text-lg text-foreground">Amélia</p>
+                    <Sparkles className="w-4 h-4 text-primary/60" />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <p className="font-serif font-semibold text-lg text-foreground">Falar com a Amélia</p>
-                      <Sparkles className="w-4 h-4 text-primary/60" />
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      Precisa de orientação? A Amélia está aqui para acolher e ajudar.
-                    </p>
-                  </div>
-                  <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
+                  <p className="text-sm text-muted-foreground">
+                    Fale com a nossa IA agora — acolhimento e orientação sempre que precisar.
+                  </p>
+                </div>
+                <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
                 </CardContent>
               </Card>
             </Link>
           </motion.div>
-        )}
 
         {/* Quick Actions grid */}
         <motion.div
