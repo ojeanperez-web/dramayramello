@@ -9,12 +9,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { format, startOfWeek, addDays, isSameDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, ChevronLeft, ChevronRight, CalendarCheck } from "lucide-react";
 
-const hours = Array.from({ length: 10 }, (_, i) => `${(8 + i).toString().padStart(2, "0")}:00`);
+const hours = Array.from({ length: 20 }, (_, i) => {
+  const h = Math.floor(i / 2) + 8;
+  const m = i % 2 === 0 ? "00" : "30";
+  return `${h.toString().padStart(2, "0")}:${m}`;
+});
 const weekDays = ["Seg", "Ter", "Qua", "Qui", "Sex"];
 
 const typeColors: Record<string, string> = {
@@ -48,11 +53,14 @@ export default function Agenda() {
   const [newType, setNewType] = useState("avulsa");
   const [newNotes, setNewNotes] = useState("");
   const [loading, setLoading] = useState(false);
+  const [availabilityMode, setAvailabilityMode] = useState(false);
+  const [availableSlots, setAvailableSlots] = useState<Set<string>>(new Set());
+  const [savingSlot, setSavingSlot] = useState(false);
   const { toast } = useToast();
 
   const weekDates = Array.from({ length: 5 }, (_, i) => addDays(weekStart, i));
 
-  useEffect(() => { fetchWeek(); }, [weekStart]);
+  useEffect(() => { fetchWeek(); fetchAvailability(); }, [weekStart]);
   useEffect(() => { fetchPatients(); }, []);
 
   const fetchPatients = async () => {
@@ -70,6 +78,42 @@ export default function Agenda() {
       .lte("scheduled_date", end)
       .order("scheduled_time");
     setAppointments(data ?? []);
+  };
+
+  const fetchAvailability = async () => {
+    const start = format(weekStart, "yyyy-MM-dd");
+    const end = format(addDays(weekStart, 4), "yyyy-MM-dd");
+    const { data } = await supabase
+      .from("availability_slots")
+      .select("slot_date, slot_time")
+      .gte("slot_date", start)
+      .lte("slot_date", end);
+    const set = new Set<string>();
+    data?.forEach((s: any) => set.add(`${s.slot_date}_${s.slot_time.slice(0, 5)}`));
+    setAvailableSlots(set);
+  };
+
+  const slotKey = (date: Date, time: string) => `${format(date, "yyyy-MM-dd")}_${time}`;
+
+  const toggleSlot = async (date: Date, time: string) => {
+    const key = slotKey(date, time);
+    const dateStr = format(date, "yyyy-MM-dd");
+    setSavingSlot(true);
+
+    if (availableSlots.has(key)) {
+      await supabase
+        .from("availability_slots")
+        .delete()
+        .eq("slot_date", dateStr)
+        .eq("slot_time", time);
+      setAvailableSlots((prev) => { const n = new Set(prev); n.delete(key); return n; });
+    } else {
+      await supabase
+        .from("availability_slots")
+        .insert({ slot_date: dateStr, slot_time: time });
+      setAvailableSlots((prev) => new Set(prev).add(key));
+    }
+    setSavingSlot(false);
   };
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -98,7 +142,7 @@ export default function Agenda() {
   };
 
   const getAppointmentsAt = (date: Date, hour: string) =>
-    appointments.filter((a) => a.scheduled_date === format(date, "yyyy-MM-dd") && a.scheduled_time?.startsWith(hour.slice(0, 2)));
+    appointments.filter((a) => a.scheduled_date === format(date, "yyyy-MM-dd") && a.scheduled_time?.startsWith(hour));
 
   const todayAppointments = appointments.filter(
     (a) => a.scheduled_date === format(new Date(), "yyyy-MM-dd")
@@ -108,10 +152,29 @@ export default function Agenda() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-serif font-bold">Agenda</h1>
-        <Button onClick={() => openNewModal()} className="gap-2">
-          <Plus className="w-4 h-4" /> Nova Consulta
-        </Button>
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <CalendarCheck className="w-4 h-4 text-muted-foreground" />
+            <Label htmlFor="availability-mode" className="text-sm cursor-pointer">Disponibilidade</Label>
+            <Switch
+              id="availability-mode"
+              checked={availabilityMode}
+              onCheckedChange={setAvailabilityMode}
+            />
+          </div>
+          {!availabilityMode && (
+            <Button onClick={() => openNewModal()} className="gap-2">
+              <Plus className="w-4 h-4" /> Nova Consulta
+            </Button>
+          )}
+        </div>
       </div>
+
+      {availabilityMode && (
+        <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 text-sm text-primary">
+          <strong>Modo Disponibilidade:</strong> Clique nas células para marcar/desmarcar horários disponíveis para pacientes.
+        </div>
+      )}
 
       <div className="grid lg:grid-cols-[280px_1fr] gap-6">
         {/* Sidebar */}
@@ -182,10 +245,37 @@ export default function Agenda() {
                     <td className="p-2 text-muted-foreground border-r border-border align-top">{h}</td>
                     {weekDates.map((d, i) => {
                       const apps = getAppointmentsAt(d, h);
+                      const key = slotKey(d, h);
+                      const isAvailable = availableSlots.has(key);
+
+                      if (availabilityMode) {
+                        return (
+                          <td
+                            key={i}
+                            className={`p-1 border-r border-b border-border min-h-[36px] align-top cursor-pointer transition-colors ${
+                              isAvailable
+                                ? "bg-green-500/15 hover:bg-green-500/25"
+                                : "hover:bg-accent/30"
+                            }`}
+                            onClick={() => !savingSlot && toggleSlot(d, h)}
+                          >
+                            {isAvailable && (
+                              <div className="flex items-center justify-center h-full">
+                                <CalendarCheck className="w-3.5 h-3.5 text-green-600" />
+                              </div>
+                            )}
+                          </td>
+                        );
+                      }
+
                       return (
                         <td
                           key={i}
-                          className="p-1 border-r border-b border-border min-h-[48px] align-top cursor-pointer hover:bg-accent/30 transition-colors"
+                          className={`p-1 border-r border-b border-border min-h-[36px] align-top cursor-pointer transition-colors ${
+                            isAvailable && apps.length === 0
+                              ? "bg-green-500/5 hover:bg-accent/30"
+                              : "hover:bg-accent/30"
+                          }`}
                           onClick={() => apps.length === 0 && openNewModal(d, h)}
                         >
                           {apps.map((a) => (

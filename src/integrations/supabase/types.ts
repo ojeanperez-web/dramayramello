@@ -102,6 +102,30 @@ export type Database = {
           },
         ]
       }
+      availability_slots: {
+        Row: {
+          created_at: string
+          id: string
+          is_booked: boolean
+          slot_date: string
+          slot_time: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_booked?: boolean
+          slot_date: string
+          slot_time: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_booked?: boolean
+          slot_date?: string
+          slot_time?: string
+        }
+        Relationships: []
+      }
       clinical_records: {
         Row: {
           content: string | null
