@@ -1,104 +1,149 @@
 
 
-# Plataforma Dra. Mayra Mello — "Cuidar é uma Arte"
+# Formulario de Anamnese Completo para Pacientes
 
-Plataforma web completa para a Dra. Mayra Mello, médica de Família e Comunidade, com área pública, área do paciente e painel administrativo.
+## Visao Geral
 
----
-
-## Fase 1 — Design System & Landing Page
-
-### Design System
-- Implementar paleta de cores (terracota, sálvia, creme, tons escuros) como variáveis CSS
-- Tipografia: Cormorant Garamond para títulos e DM Sans para corpo/UI
-- Componentes base: botões (primary/ghost/danger), badges de programa, avatar por iniciais, modais com blur, toasts
-
-### Landing Page (`/`) — Tema Claro
-- **Nav fixo** com logo "Dra. Mayra Mello", links de âncora e botão "Agendar consulta"
-- **Hero** com título "Medicina que cuida de toda a sua vida", subtítulo e métricas (15+ anos, 3 formações, ∞ cuidado)
-- **Manifesto** — citação em destaque
-- **O que é Medicina de Família** — 4 pilares em cards (Prevenção, Longitudinal, Familiar, Integralidade)
-- **Preview da plataforma** — grid com 6 recursos
-- **Perfil da Dra. Mayra** — foto profissional + linha do tempo de formação + bio + tags
-- **Programas** — 3 cards de preço (Essencial R$1.260, Completo R$1.500, Premium R$1.680) + Família Integral
-- **Como funciona** — 4 passos visuais
-- **Quebra de objeções** — 4 cards com respostas a dúvidas comuns
-- **CTA final** com fundo terracota
-- **Footer** com links e redes sociais
+Quando o paciente acessar o dashboard pela primeira vez, sera redirecionado para um formulario de anamnese completo baseado em Medicina de Familia e Comunidade. Ao finalizar, um resumo e exibido, e uma analise por IA gera pontos de atencao e sugestoes de exames iniciais para a Dra. Mayra.
 
 ---
 
-## Fase 2 — Autenticação & Backend (Supabase)
+## Estrutura do Questionario (Multi-step Wizard)
 
-### Autenticação
-- Página de **Login** (`/login`) com toggle "Sou paciente" / "Sou a Dra. Mayra"
-- Página de **Cadastro** (`/cadastro`) para novos pacientes
-- Proteção de rotas: `/admin/*` apenas para role admin, `/paciente/*` para autenticados
+O formulario sera dividido em 8 etapas para nao sobrecarregar o paciente:
 
-### Banco de Dados (Supabase)
-- Tabelas: users, patients, clinical_records, exams, appointments
-- Políticas RLS para separar acesso paciente vs. admin
-- Storage para upload de exames
+**Etapa 1 - Dados Pessoais**
+- Data de nascimento, genero, estado civil, profissao, endereco completo, telefone, CPF
 
----
+**Etapa 2 - Queixa Principal e Historia da Doenca Atual**
+- "Qual o principal motivo que te trouxe aqui?"
+- Ha quanto tempo sente isso?
+- Ja fez algum tratamento para isso?
 
-## Fase 3 — Painel da Médica (`/admin/*`) — Tema Escuro
+**Etapa 3 - Antecedentes Pessoais**
+- Doencas cronicas (diabetes, hipertensao, asma, depressao, etc.) - checkboxes
+- Cirurgias anteriores
+- Internacoes
+- Uso de medicamentos contínuos (nome, dose, frequencia)
+- Alergias (medicamentos, alimentos, outros)
 
-### Dashboard (`/admin/dashboard`)
-- 4 cards de métricas: total pacientes, em programa, exames pendentes, consultas do mês
-- Lista das últimas 5 fichas abertas
-- Próximas 4 consultas agendadas
+**Etapa 4 - Antecedentes Familiares**
+- Historico familiar: diabetes, hipertensao, cancer, doencas cardiacas, AVC, doencas mentais, etc. (checkboxes com campo de parentesco)
 
-### Gestão de Pacientes (`/admin/pacientes`)
-- Tabela com filtros (Todos, Em programa, Família, Avulsos)
-- Modal de cadastro/edição com campos completos (nome, CPF, telefone, programa, alergias, comorbidades, etc.)
-- Botões de editar e excluir com confirmação
+**Etapa 5 - Habitos de Vida**
+- Tabagismo (sim/nao, frequencia)
+- Etilismo (sim/nao, frequencia)
+- Atividade fisica (tipo, frequencia)
+- Alimentacao (descricao geral)
+- Qualidade do sono (horas, dificuldades)
+- Uso de substancias ilicitas
 
-### Ficha do Paciente (`/admin/pacientes/:id`)
-- Header com avatar, dados principais, tags de programa/alergias
-- Layout 2 colunas: dados pessoais à esquerda + timeline clínica à direita
-- Modal para adicionar registros clínicos (consulta, exame, conduta, arteterapia, observação)
-- Card de programa com barra de progresso de consultas
+**Etapa 6 - Saude da Mulher / Saude do Homem**
+- Condicional por genero
+- Mulher: menarca, ciclo menstrual, gestacoes, metodo contraceptivo, ultimo preventivo, ultima mamografia
+- Homem: PSA, queixas urinarias
 
-### Agenda Semanal (`/admin/agenda`)
-- Sidebar com mini calendário + stats + lista de consultas
-- Grade semanal (Seg-Sex, 8h-18h) com blocos coloridos por tipo
-- Clique em bloco → painel lateral com detalhes e ações
-- Clique em célula vazia → modal de nova consulta
+**Etapa 7 - Saude Mental e Social**
+- Como avalia sua saude mental (escala 1-5)
+- Sentiu-se triste ou desanimado nas ultimas semanas?
+- Perdeu interesse em atividades que gostava?
+- Rede de apoio (familia, amigos)
+- Situacao de moradia e renda
 
-### Exames (`/admin/exames`)
-- Layout 3 colunas: fila de exames, viewer central, dados do paciente
-- Formulário de análise com seletor de status clínico (Normal/Atenção/Urgente/Pendente)
-- Campos: resumo para paciente, interpretação completa, CIDs
-- Botão "Redigir & liberar diagnóstico"
-
----
-
-## Fase 4 — Área do Paciente (`/paciente/*`) — Tema Escuro com Terracota
-
-### Dashboard (`/paciente/dashboard`)
-- Resumo do programa ativo, próximas consultas, exames recentes
-
-### Agendamento (`/paciente/agendamento`)
-- Wizard de 4 etapas com barra de progresso:
-  1. **Tipo de consulta** — 6 cards (Avulsa R$350, Programa, Familiar, Arteterapia, Retorno R$250, Telemedicina R$280)
-  2. **Data & Hora** — Calendário + slots de manhã/tarde
-  3. **Confirmar** — Resumo + formulário de dados
-  4. **Sucesso** — Confirmação com detalhes
-
-### Exames (`/paciente/exames`)
-- Zona de upload drag-and-drop (PDF, JPG, DICOM, DOC, XLSX)
-- Grid de exames enviados com filtros e status
-- Modal de diagnóstico completo para exames liberados (banner de status, tabela de resultados, interpretação)
-
-### Histórico (`/paciente/historico`)
-- Timeline de consultas e registros clínicos
+**Etapa 8 - Revisao de Sistemas**
+- Sintomas por sistema (cardiovascular, respiratorio, gastrointestinal, musculoesqueletico, neurologico, etc.) - checkboxes rapidos
 
 ---
 
-## Notas Técnicas
-- As fotos da Dra. Mayra serão usadas na seção de perfil da landing page
-- Dados mock incluídos para desenvolvimento inicial
-- Animações: fadeInUp nos carregamentos, transições suaves nos hovers
-- Design responsivo em todas as páginas
+## Banco de Dados
+
+### Nova tabela: `anamnesis`
+| Coluna | Tipo | Descricao |
+|--------|------|-----------|
+| id | uuid PK | |
+| patient_id | uuid FK -> patients | |
+| responses | jsonb | Todas as respostas do formulario |
+| ai_summary | text | Resumo gerado por IA |
+| ai_attention_points | jsonb | Pontos de atencao identificados |
+| ai_suggested_exams | jsonb | Sugestoes de exames |
+| completed_at | timestamptz | Quando o paciente finalizou |
+| created_at | timestamptz | |
+
+**RLS:**
+- Pacientes podem inserir e visualizar apenas a propria anamnese
+- Admins podem visualizar todas
+
+### Atualizacao na tabela `patients`
+- Adicionar coluna `anamnesis_completed` (boolean, default false) para controle rapido
+
+---
+
+## Fluxo do Paciente
+
+```text
+Login -> Dashboard
+           |
+           v
+  anamnesis_completed?
+     /          \
+   Sim          Nao
+    |             |
+Dashboard     Formulario de Anamnese (8 etapas)
+ normal              |
+                  Resumo das respostas
+                      |
+                  Envia para IA (edge function)
+                      |
+                  Exibe resumo + pontos de atencao
+                      |
+                  Salva tudo no banco
+                      |
+                  Redireciona ao Dashboard
+```
+
+---
+
+## Edge Function: `analyze-anamnesis`
+
+- Recebe as respostas completas da anamnese
+- Usa Lovable AI (Gemini) com prompt especializado em MFC
+- Retorna:
+  - **Resumo clinico** estruturado
+  - **Pontos de atencao** (ex: risco cardiovascular, rastreio de depressao)
+  - **Sugestoes de exames iniciais** com justificativa
+
+---
+
+## Visao da Dra. Mayra (Admin)
+
+Na pagina de detalhes do paciente (`/admin/pacientes/:id`):
+- Nova aba/secao "Anamnese" mostrando:
+  - Respostas completas do paciente
+  - Resumo gerado por IA
+  - Pontos de atencao destacados
+  - Sugestoes de exames
+
+---
+
+## Arquivos a Criar/Modificar
+
+| Arquivo | Acao |
+|---------|------|
+| `src/pages/paciente/Anamnese.tsx` | Novo - Wizard de 8 etapas com formulario completo |
+| `src/pages/paciente/Dashboard.tsx` | Modificar - Verificar `anamnesis_completed` e redirecionar |
+| `src/pages/admin/PacienteDetalhe.tsx` | Modificar - Adicionar secao de anamnese |
+| `src/App.tsx` | Modificar - Adicionar rota `/paciente/anamnese` |
+| `supabase/functions/analyze-anamnesis/index.ts` | Novo - Edge function com IA |
+| Migration SQL | Nova tabela `anamnesis` + coluna em `patients` |
+
+---
+
+## Secao Tecnica
+
+- O formulario usara `react-hook-form` + `zod` para validacao
+- Cada etapa tera validacao individual antes de avancar
+- Progress bar indicando etapa atual
+- Animacoes com `framer-motion` entre etapas
+- A edge function usara o modelo `google/gemini-3-flash-preview` com prompt em portugues especializado em Medicina de Familia
+- O resumo final sera renderizado com cards visuais para pontos de atencao (verde/amarelo/vermelho) e sugestoes de exames
 
