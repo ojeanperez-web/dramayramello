@@ -283,6 +283,56 @@ export type Database = {
         }
         Relationships: []
       }
+      payments: {
+        Row: {
+          amount_total: number
+          created_at: string
+          currency: string
+          id: string
+          patient_id: string | null
+          price_id: string | null
+          product_name: string
+          status: string
+          stripe_customer_email: string | null
+          stripe_session_id: string
+          user_id: string | null
+        }
+        Insert: {
+          amount_total?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          patient_id?: string | null
+          price_id?: string | null
+          product_name: string
+          status?: string
+          stripe_customer_email?: string | null
+          stripe_session_id: string
+          user_id?: string | null
+        }
+        Update: {
+          amount_total?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          patient_id?: string | null
+          price_id?: string | null
+          product_name?: string
+          status?: string
+          stripe_customer_email?: string | null
+          stripe_session_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           cpf: string | null
