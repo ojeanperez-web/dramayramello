@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
+import { CheckCircle, ShieldAlert } from "lucide-react";
 
 export default function Cadastro() {
   const [fullName, setFullName] = useState("");
@@ -15,8 +16,42 @@ export default function Cadastro() {
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
+  const [verifying, setVerifying] = useState(true);
+  const [paymentVerified, setPaymentVerified] = useState(false);
+  const [productName, setProductName] = useState("");
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+  const sessionId = searchParams.get("session_id");
+
+  useEffect(() => {
+    if (!sessionId) {
+      setVerifying(false);
+      return;
+    }
+    verifyPayment();
+  }, [sessionId]);
+
+  const verifyPayment = async () => {
+    setVerifying(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("verify-payment", {
+        body: { sessionId },
+      });
+      if (error) throw error;
+      if (data?.verified) {
+        setPaymentVerified(true);
+        setProductName(data.productName || "");
+        if (data.customerEmail) {
+          setEmail(data.customerEmail);
+        }
+      }
+    } catch (err) {
+      console.error("Payment verification failed:", err);
+    } finally {
+      setVerifying(false);
+    }
+  };
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,7 +61,7 @@ export default function Cadastro() {
       email,
       password,
       options: {
-        data: { full_name: fullName, phone },
+        data: { full_name: fullName, phone, stripe_session_id: sessionId },
         emailRedirectTo: window.location.origin,
       },
     });
@@ -43,7 +78,7 @@ export default function Cadastro() {
 
     toast({
       title: "Cadastro realizado!",
-      description: "Verifique seu e-mail para confirmar a conta.",
+      description: "Você já pode fazer login e acessar a plataforma.",
     });
     navigate("/login");
     setLoading(false);
@@ -51,7 +86,7 @@ export default function Cadastro() {
 
   const handleGoogleSignup = async () => {
     const { error } = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
+      redirect_uri: `${window.location.origin}/paciente/dashboard`,
     });
     if (error) {
       toast({
@@ -61,6 +96,72 @@ export default function Cadastro() {
       });
     }
   };
+
+  // No session_id — show message to pay first
+  if (!sessionId && !verifying) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background px-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-md text-center"
+        >
+          <div className="bg-card rounded-2xl border border-border p-8 shadow-lg space-y-6">
+            <ShieldAlert className="w-12 h-12 text-muted-foreground mx-auto" />
+            <h2 className="font-serif text-2xl font-bold">Acesso mediante pagamento</h2>
+            <p className="text-muted-foreground">
+              Para criar sua conta, primeiro é necessário adquirir um dos nossos planos ou consultas.
+            </p>
+            <Button onClick={() => navigate("/#programas")} className="rounded-full w-full">
+              Ver planos e consultas
+            </Button>
+            <p className="text-sm text-muted-foreground">
+              Já tem conta?{" "}
+              <Link to="/login" className="text-primary font-medium hover:underline">
+                Entrar
+              </Link>
+            </p>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // Verifying payment...
+  if (verifying) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center space-y-4">
+          <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto" />
+          <p className="text-muted-foreground">Verificando seu pagamento...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Payment not verified
+  if (!paymentVerified) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background px-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-md text-center"
+        >
+          <div className="bg-card rounded-2xl border border-border p-8 shadow-lg space-y-6">
+            <ShieldAlert className="w-12 h-12 text-destructive mx-auto" />
+            <h2 className="font-serif text-2xl font-bold">Pagamento não confirmado</h2>
+            <p className="text-muted-foreground">
+              Não conseguimos confirmar seu pagamento. Tente novamente ou entre em contato conosco.
+            </p>
+            <Button onClick={() => navigate("/#programas")} variant="outline" className="rounded-full w-full">
+              Tentar novamente
+            </Button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
@@ -74,6 +175,15 @@ export default function Cadastro() {
             Dra. Mayra Mello
           </Link>
           <p className="text-muted-foreground mt-2">Crie sua conta de paciente</p>
+        </div>
+
+        {/* Payment confirmed badge */}
+        <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-4 mb-6 flex items-center gap-3">
+          <CheckCircle className="w-5 h-5 text-green-500 shrink-0" />
+          <div>
+            <p className="text-sm font-medium text-foreground">Pagamento confirmado!</p>
+            <p className="text-xs text-muted-foreground">{productName}</p>
+          </div>
         </div>
 
         <form onSubmit={handleSignup} className="bg-card rounded-2xl border border-border p-8 space-y-5 shadow-lg">
