@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,6 +17,7 @@ import StepSaudeGenero from "@/components/anamnese/StepSaudeGenero";
 import StepSaudeMental from "@/components/anamnese/StepSaudeMental";
 import StepRevisaoSistemas from "@/components/anamnese/StepRevisaoSistemas";
 import { Badge } from "@/components/ui/badge";
+import AnamneseReadOnly from "@/components/anamnese/AnamneseReadOnly";
 
 const stepTitles = [
   "Dados Pessoais", "Queixa Principal", "Antecedentes Pessoais",
@@ -39,6 +40,8 @@ export default function Anamnese() {
   const [showSummary, setShowSummary] = useState(false);
   const [aiResult, setAiResult] = useState<AIResult | null>(null);
   const [patientId, setPatientId] = useState<string | null>(null);
+  const [readOnly, setReadOnly] = useState<null | { responses: any; ai_summary: string | null; ai_attention_points: any; ai_suggested_exams: any }>(null);
+  const [checkingStatus, setCheckingStatus] = useState(true);
 
   const [formData, setFormData] = useState({
     dados_pessoais: {} as any,
@@ -50,6 +53,34 @@ export default function Anamnese() {
     saude_mental: {} as any,
     revisao_sistemas: {} as any,
   });
+
+  // Check if anamnese already completed → show read-only
+  useEffect(() => {
+    if (!user) return;
+    const check = async () => {
+      const { data: patient } = await supabase
+        .from("patients")
+        .select("id, anamnesis_completed")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (patient?.anamnesis_completed) {
+        const { data: anamnesis } = await supabase
+          .from("anamnesis")
+          .select("responses, ai_summary, ai_attention_points, ai_suggested_exams")
+          .eq("patient_id", patient.id)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (anamnesis) {
+          setReadOnly(anamnesis);
+        }
+      }
+      setCheckingStatus(false);
+    };
+    check();
+  }, [user]);
 
   const totalSteps = stepTitles.length;
   const progress = ((step + 1) / totalSteps) * 100;
@@ -77,7 +108,6 @@ export default function Anamnese() {
     setSaving(true);
 
     try {
-      // Get patient record
       const { data: patient } = await supabase
         .from("patients")
         .select("id")
@@ -92,7 +122,6 @@ export default function Anamnese() {
 
       setPatientId(patient.id);
 
-      // Save anamnesis
       const { error: insertError } = await supabase.from("anamnesis").insert({
         patient_id: patient.id,
         responses: formData,
@@ -100,10 +129,8 @@ export default function Anamnese() {
 
       if (insertError) throw insertError;
 
-      // Update patient flag
       await supabase.from("patients").update({ anamnesis_completed: true }).eq("id", patient.id);
 
-      // Also update patient data from form
       const dp = formData.dados_pessoais;
       const patientUpdate: any = {};
       if (dp.data_nascimento) patientUpdate.date_of_birth = dp.data_nascimento;
@@ -124,7 +151,6 @@ export default function Anamnese() {
       setSaving(false);
       setShowSummary(true);
 
-      // Analyze with AI
       setAnalyzing(true);
       try {
         const { data: fnData, error: fnError } = await supabase.functions.invoke("analyze-anamnesis", {
@@ -135,7 +161,6 @@ export default function Anamnese() {
 
         if (fnData?.summary) {
           setAiResult(fnData);
-          // Update anamnesis with AI results
           await supabase.from("anamnesis")
             .update({
               ai_summary: fnData.summary,
@@ -155,6 +180,19 @@ export default function Anamnese() {
       setSaving(false);
     }
   };
+
+  if (checkingStatus) {
+    return (
+      <div className="flex items-center justify-center h-[60vh]">
+        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  // Read-only mode
+  if (readOnly) {
+    return <AnamneseReadOnly data={readOnly} />;
+  }
 
   if (showSummary) {
     return (
