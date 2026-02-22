@@ -60,7 +60,26 @@ serve(async (req) => {
         const productName = lineItems.data[0]?.description || "Plano";
         const priceId = lineItems.data[0]?.price?.id || null;
 
-        console.log(`[STRIPE-WEBHOOK] Payment confirmed: ${productName} for ${customerEmail}`);
+        // Get coupon/discount info
+        let couponCode: string | null = null;
+        let discountAmount = 0;
+
+        if (session.total_details?.amount_discount) {
+          discountAmount = session.total_details.amount_discount;
+        }
+
+        if ((session as any).discounts?.length > 0 || session.discount) {
+          try {
+            const discount = session.discount;
+            if (discount?.coupon) {
+              couponCode = discount.coupon.name || discount.coupon.id || null;
+            }
+          } catch (e) {
+            console.log("[STRIPE-WEBHOOK] Could not extract coupon info");
+          }
+        }
+
+        console.log(`[STRIPE-WEBHOOK] Payment confirmed: ${productName} for ${customerEmail}${couponCode ? ` (coupon: ${couponCode})` : ""}`);
 
         // Upsert payment record
         const { error: paymentError } = await supabaseAdmin.from("payments").upsert({
@@ -71,6 +90,8 @@ serve(async (req) => {
           amount_total: session.amount_total || 0,
           currency: session.currency || "brl",
           status: "paid",
+          coupon_code: couponCode,
+          discount_amount: discountAmount,
         }, { onConflict: "stripe_session_id" });
 
         if (paymentError) {
