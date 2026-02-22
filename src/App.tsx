@@ -14,7 +14,11 @@ import Pacientes from "./pages/admin/Pacientes";
 import PacienteDetalhe from "./pages/admin/PacienteDetalhe";
 import Agenda from "./pages/admin/Agenda";
 import Exames from "./pages/admin/Exames";
+import PacienteLayout from "./pages/paciente/PacienteLayout";
 import PacienteDashboard from "./pages/paciente/Dashboard";
+import Agendamento from "./pages/paciente/Agendamento";
+import PacienteExames from "./pages/paciente/Exames";
+import Historico from "./pages/paciente/Historico";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -45,15 +49,18 @@ const App = () => (
               <Route path="exames" element={<Exames />} />
             </Route>
             <Route
-              path="/paciente/*"
+              path="/paciente"
               element={
                 <ProtectedRoute>
-                  <Routes>
-                    <Route path="dashboard" element={<PacienteDashboard />} />
-                  </Routes>
+                  <PacienteLayout />
                 </ProtectedRoute>
               }
-            />
+            >
+              <Route path="dashboard" element={<PacienteDashboard />} />
+              <Route path="agendamento" element={<Agendamento />} />
+              <Route path="exames" element={<PacienteExames />} />
+              <Route path="historico" element={<Historico />} />
+            </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
