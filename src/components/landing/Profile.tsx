@@ -6,7 +6,7 @@ const timeline = [
   { year: "2009", text: "Graduação em Medicina" },
   { year: "2013", text: "Residência em Medicina de Família e Comunidade" },
   { year: "2011", text: "Pós-graduação em Dermatologia" },
-  { year: "2020", text: "Pós-graduação em Arteterapia (em curso)" },
+  { year: "2025", text: "Pós-graduação em Arteterapia (em curso)" },
 ];
 
 const tags = [
