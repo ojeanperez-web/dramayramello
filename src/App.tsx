@@ -8,7 +8,12 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Cadastro from "./pages/Cadastro";
+import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/Dashboard";
+import Pacientes from "./pages/admin/Pacientes";
+import PacienteDetalhe from "./pages/admin/PacienteDetalhe";
+import Agenda from "./pages/admin/Agenda";
+import Exames from "./pages/admin/Exames";
 import PacienteDashboard from "./pages/paciente/Dashboard";
 import NotFound from "./pages/NotFound";
 
@@ -26,15 +31,19 @@ const App = () => (
             <Route path="/login" element={<Login />} />
             <Route path="/cadastro" element={<Cadastro />} />
             <Route
-              path="/admin/*"
+              path="/admin"
               element={
                 <ProtectedRoute requiredRole="admin">
-                  <Routes>
-                    <Route path="dashboard" element={<AdminDashboard />} />
-                  </Routes>
+                  <AdminLayout />
                 </ProtectedRoute>
               }
-            />
+            >
+              <Route path="dashboard" element={<AdminDashboard />} />
+              <Route path="pacientes" element={<Pacientes />} />
+              <Route path="pacientes/:id" element={<PacienteDetalhe />} />
+              <Route path="agenda" element={<Agenda />} />
+              <Route path="exames" element={<Exames />} />
+            </Route>
             <Route
               path="/paciente/*"
               element={
