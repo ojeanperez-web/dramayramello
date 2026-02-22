@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogIn } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 
 const navLinks = [
   { label: "Sobre", href: "#sobre" },
@@ -30,9 +32,16 @@ export function Navbar() {
               {l.label}
             </a>
           ))}
-          <Button size="sm" className="rounded-full px-6">
-            Agendar consulta
-          </Button>
+          <Link to="/login">
+            <Button variant="ghost" size="sm" className="rounded-full px-4 gap-2">
+              <LogIn className="w-4 h-4" /> Entrar
+            </Button>
+          </Link>
+          <Link to="/cadastro">
+            <Button size="sm" className="rounded-full px-6">
+              Agendar consulta
+            </Button>
+          </Link>
         </div>
 
         {/* Mobile toggle */}
@@ -54,9 +63,16 @@ export function Navbar() {
               {l.label}
             </a>
           ))}
-          <Button size="sm" className="rounded-full w-full">
-            Agendar consulta
-          </Button>
+          <Link to="/login" onClick={() => setOpen(false)}>
+            <Button variant="ghost" size="sm" className="rounded-full w-full gap-2">
+              <LogIn className="w-4 h-4" /> Entrar
+            </Button>
+          </Link>
+          <Link to="/cadastro" onClick={() => setOpen(false)}>
+            <Button size="sm" className="rounded-full w-full">
+              Agendar consulta
+            </Button>
+          </Link>
         </div>
       )}
     </nav>
