@@ -27,9 +27,6 @@ const consultTypes = [
   { value: "telemedicina", label: "Telemedicina", price: "R$ 280", desc: "Atendimento online" },
 ];
 
-const morningSlots = ["08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30"];
-const afternoonSlots = ["14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30"];
-
 export default function Agendamento() {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -40,6 +37,8 @@ export default function Agendamento() {
   const [time, setTime] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [availableSlots, setAvailableSlots] = useState<any[]>([]);
+  const [availableDates, setAvailableDates] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (!user) return;
@@ -53,13 +52,51 @@ export default function Agendamento() {
       });
   }, [user]);
 
+  // Fetch all future available slots
+  useEffect(() => {
+    const fetchSlots = async () => {
+      const today = format(new Date(), "yyyy-MM-dd");
+      const { data } = await supabase
+        .from("availability_slots")
+        .select("slot_date, slot_time, is_booked")
+        .gte("slot_date", today)
+        .eq("is_booked", false)
+        .order("slot_date")
+        .order("slot_time");
+      setAvailableSlots(data ?? []);
+      const dates = new Set<string>();
+      data?.forEach((s: any) => dates.add(s.slot_date));
+      setAvailableDates(dates);
+    };
+    fetchSlots();
+  }, []);
+
+  const slotsForDate = date
+    ? availableSlots
+        .filter((s: any) => s.slot_date === format(date, "yyyy-MM-dd"))
+        .map((s: any) => s.slot_time.slice(0, 5))
+    : [];
+
+  const morningSlots = slotsForDate.filter((s) => parseInt(s) < 12);
+  const afternoonSlots = slotsForDate.filter((s) => parseInt(s) >= 12);
+
   const handleSubmit = async () => {
     if (!patientId || !date || !time || !type) return;
     setSubmitting(true);
+
+    const dateStr = format(date, "yyyy-MM-dd");
+
+    // Mark the slot as booked
+    await supabase
+      .from("availability_slots")
+      .update({ is_booked: true })
+      .eq("slot_date", dateStr)
+      .eq("slot_time", time);
+
     const { error } = await supabase.from("appointments").insert({
       patient_id: patientId,
       appointment_type: type,
-      scheduled_date: format(date, "yyyy-MM-dd"),
+      scheduled_date: dateStr,
       scheduled_time: time,
       notes: notes || null,
     });
@@ -68,10 +105,19 @@ export default function Agendamento() {
       toast({ title: "Erro ao agendar", description: error.message, variant: "destructive" });
       return;
     }
+    // Remove from local state
+    setAvailableSlots((prev) =>
+      prev.filter((s: any) => !(s.slot_date === dateStr && s.slot_time.slice(0, 5) === time))
+    );
     setStep(3);
   };
 
   const selectedType = consultTypes.find((c) => c.value === type);
+
+  const isDateAvailable = (d: Date) => {
+    if (d < new Date(new Date().setHours(0, 0, 0, 0))) return false;
+    return availableDates.has(format(d, "yyyy-MM-dd"));
+  };
 
   return (
     <div className="p-6 max-w-3xl mx-auto space-y-8">
@@ -134,62 +180,72 @@ export default function Agendamento() {
           <Card>
             <CardContent className="p-6">
               <p className="text-sm font-medium mb-3">Selecione a data</p>
-              <Calendar
-                mode="single"
-                selected={date}
-                onSelect={setDate}
-                disabled={(d) => d < new Date() || d.getDay() === 0 || d.getDay() === 6}
-                locale={ptBR}
-                className="pointer-events-auto mx-auto"
-              />
+              {availableDates.size === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-6">
+                  Nenhum horário disponível no momento. A Dra. Mayra ainda não liberou horários.
+                </p>
+              ) : (
+                <Calendar
+                  mode="single"
+                  selected={date}
+                  onSelect={(d) => { setDate(d); setTime(""); }}
+                  disabled={(d) => !isDateAvailable(d)}
+                  locale={ptBR}
+                  className="pointer-events-auto mx-auto"
+                />
+              )}
             </CardContent>
           </Card>
 
-          {date && (
+          {date && slotsForDate.length > 0 && (
             <Card>
               <CardContent className="p-6 space-y-4">
-                <div>
-                  <p className="text-sm font-medium mb-2 flex items-center gap-2">
-                    <Clock className="w-4 h-4" /> Manhã
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {morningSlots.map((s) => (
-                      <button
-                        key={s}
-                        onClick={() => setTime(s)}
-                        className={cn(
-                          "px-3 py-1.5 rounded-lg text-sm border transition-colors",
-                          time === s
-                            ? "bg-primary text-primary-foreground border-primary"
-                            : "border-border text-muted-foreground hover:border-primary/50"
-                        )}
-                      >
-                        {s}
-                      </button>
-                    ))}
+                {morningSlots.length > 0 && (
+                  <div>
+                    <p className="text-sm font-medium mb-2 flex items-center gap-2">
+                      <Clock className="w-4 h-4" /> Manhã
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {morningSlots.map((s) => (
+                        <button
+                          key={s}
+                          onClick={() => setTime(s)}
+                          className={cn(
+                            "px-3 py-1.5 rounded-lg text-sm border transition-colors",
+                            time === s
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "border-border text-muted-foreground hover:border-primary/50"
+                          )}
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <p className="text-sm font-medium mb-2 flex items-center gap-2">
-                    <Clock className="w-4 h-4" /> Tarde
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {afternoonSlots.map((s) => (
-                      <button
-                        key={s}
-                        onClick={() => setTime(s)}
-                        className={cn(
-                          "px-3 py-1.5 rounded-lg text-sm border transition-colors",
-                          time === s
-                            ? "bg-primary text-primary-foreground border-primary"
-                            : "border-border text-muted-foreground hover:border-primary/50"
-                        )}
-                      >
-                        {s}
-                      </button>
-                    ))}
+                )}
+                {afternoonSlots.length > 0 && (
+                  <div>
+                    <p className="text-sm font-medium mb-2 flex items-center gap-2">
+                      <Clock className="w-4 h-4" /> Tarde
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {afternoonSlots.map((s) => (
+                        <button
+                          key={s}
+                          onClick={() => setTime(s)}
+                          className={cn(
+                            "px-3 py-1.5 rounded-lg text-sm border transition-colors",
+                            time === s
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "border-border text-muted-foreground hover:border-primary/50"
+                          )}
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
               </CardContent>
             </Card>
           )}
