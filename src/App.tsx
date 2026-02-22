@@ -14,6 +14,7 @@ import Pacientes from "./pages/admin/Pacientes";
 import PacienteDetalhe from "./pages/admin/PacienteDetalhe";
 import Agenda from "./pages/admin/Agenda";
 import Exames from "./pages/admin/Exames";
+import Financeiro from "./pages/admin/Financeiro";
 import PacienteLayout from "./pages/paciente/PacienteLayout";
 import PacienteDashboard from "./pages/paciente/Dashboard";
 import Agendamento from "./pages/paciente/Agendamento";
@@ -49,6 +50,7 @@ const App = () => (
               <Route path="pacientes/:id" element={<PacienteDetalhe />} />
               <Route path="agenda" element={<Agenda />} />
               <Route path="exames" element={<Exames />} />
+              <Route path="financeiro" element={<Financeiro />} />
             </Route>
             <Route
               path="/paciente"

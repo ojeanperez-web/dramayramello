@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Users, CalendarDays, FileText, LogOut,
+  LayoutDashboard, Users, CalendarDays, FileText, LogOut, DollarSign,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import {
@@ -14,6 +14,7 @@ const items = [
   { title: "Pacientes", url: "/admin/pacientes", icon: Users },
   { title: "Agenda", url: "/admin/agenda", icon: CalendarDays },
   { title: "Exames", url: "/admin/exames", icon: FileText },
+  { title: "Financeiro", url: "/admin/financeiro", icon: DollarSign },
 ];
 
 interface AdminSidebarProps {
