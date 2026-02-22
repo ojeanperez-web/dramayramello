@@ -5,7 +5,7 @@ import draMayra from "@/assets/dra-mayra-2.jpeg";
 const timeline = [
   { year: "2009", text: "Graduação em Medicina" },
   { year: "2013", text: "Residência em Medicina de Família e Comunidade" },
-  { year: "2016", text: "Pós-graduação em Dermatologia" },
+  { year: "2011", text: "Pós-graduação em Dermatologia" },
   { year: "2020", text: "Pós-graduação em Arteterapia (em curso)" },
 ];
 
