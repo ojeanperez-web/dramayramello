@@ -74,18 +74,23 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-serif font-bold">Dashboard</h1>
+      <div>
+        <h1 className="text-2xl font-serif font-bold text-foreground">Dashboard</h1>
+        <p className="text-sm text-muted-foreground">Bem-vinda de volta, Dra. Mayra</p>
+      </div>
 
       {/* Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {metricCards.map((m) => (
-          <Card key={m.label} className="bg-card border-border">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{m.label}</CardTitle>
-              <m.icon className={`h-5 w-5 ${m.color}`} />
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-serif font-bold">{m.value}</p>
+          <Card key={m.label} className="border border-border bg-card shadow-sm hover:shadow-md transition-shadow">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className={`flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10`}>
+                  <m.icon className={`h-5 w-5 text-primary`} />
+                </div>
+              </div>
+              <p className="text-sm text-muted-foreground">{m.label}</p>
+              <p className="text-2xl font-serif font-bold text-foreground mt-1">{m.value}</p>
             </CardContent>
           </Card>
         ))}
@@ -93,22 +98,30 @@ export default function AdminDashboard() {
 
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Recent Records */}
-        <Card className="bg-card border-border">
-          <CardHeader>
-            <CardTitle className="text-lg font-serif">Últimas Fichas</CardTitle>
+        <Card className="border border-border bg-card shadow-sm">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base font-serif">Últimas Fichas</CardTitle>
+              <span className="text-xs text-primary cursor-pointer hover:underline">Ver todas</span>
+            </div>
           </CardHeader>
           <CardContent>
             {recentRecords.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nenhum registro encontrado.</p>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-1">
                 {recentRecords.map((r) => (
-                  <div key={r.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
-                    <div>
-                      <p className="text-sm font-medium">{r.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {(r.patients as any)?.full_name} · {recordTypeLabels[r.record_type] || r.record_type}
-                      </p>
+                  <div key={r.id} className="flex items-center justify-between py-3 px-2 rounded-md hover:bg-accent/50 transition-colors">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary/10">
+                        <FileText className="h-4 w-4 text-secondary" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{r.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {(r.patients as any)?.full_name} · {recordTypeLabels[r.record_type] || r.record_type}
+                        </p>
+                      </div>
                     </div>
                     <span className="text-xs text-muted-foreground">
                       {format(new Date(r.created_at), "dd/MM", { locale: ptBR })}
@@ -121,25 +134,33 @@ export default function AdminDashboard() {
         </Card>
 
         {/* Upcoming Appointments */}
-        <Card className="bg-card border-border">
-          <CardHeader>
-            <CardTitle className="text-lg font-serif">Próximas Consultas</CardTitle>
+        <Card className="border border-border bg-card shadow-sm">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base font-serif">Próximas Consultas</CardTitle>
+              <span className="text-xs text-primary cursor-pointer hover:underline">Ver todas</span>
+            </div>
           </CardHeader>
           <CardContent>
             {upcomingAppointments.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nenhuma consulta agendada.</p>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-1">
                 {upcomingAppointments.map((a) => (
-                  <div key={a.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
-                    <div>
-                      <p className="text-sm font-medium">{(a.patients as any)?.full_name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {appointmentTypeLabels[a.appointment_type] || a.appointment_type}
-                      </p>
+                  <div key={a.id} className="flex items-center justify-between py-3 px-2 rounded-md hover:bg-accent/50 transition-colors">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                        <CalendarDays className="h-4 w-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{(a.patients as any)?.full_name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {appointmentTypeLabels[a.appointment_type] || a.appointment_type}
+                        </p>
+                      </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-medium">
+                      <p className="text-sm font-medium text-foreground">
                         {format(new Date(a.scheduled_date), "dd/MM", { locale: ptBR })}
                       </p>
                       <p className="text-xs text-muted-foreground">{a.scheduled_time?.slice(0, 5)}</p>
