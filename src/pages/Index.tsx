@@ -7,6 +7,7 @@ import { Profile } from "@/components/landing/Profile";
 import { Programs } from "@/components/landing/Programs";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Objections } from "@/components/landing/Objections";
+import { ContactSection } from "@/components/landing/ContactSection";
 import { CTASection } from "@/components/landing/CTASection";
 import { Footer } from "@/components/landing/Footer";
 
@@ -22,6 +23,7 @@ const Index = () => {
       <Programs />
       <HowItWorks />
       <Objections />
+      <ContactSection />
       <CTASection />
       <Footer />
     </div>
