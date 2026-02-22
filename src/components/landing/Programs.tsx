@@ -1,49 +1,63 @@
 import { motion } from "framer-motion";
+import { Check, MoveRight, PhoneCall } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Check } from "lucide-react";
 
 const plans = [
   {
     name: "Essencial",
-    price: "1.260",
-    period: "/trimestre",
-    description: "Para quem busca acompanhamento contínuo com consultas regulares.",
+    price: "R$ 1.260",
+    period: "/ trimestre",
+    badge: false,
+    description:
+      "Para quem busca acompanhamento contínuo com consultas regulares e suporte digital.",
     features: [
-      "3 consultas por trimestre",
-      "Acesso à plataforma digital",
-      "Análise de exames",
-      "Orientações por mensagem",
+      { title: "3 consultas por trimestre", desc: "Acompanhamento mensal regular." },
+      { title: "Acesso à plataforma digital", desc: "Seus exames e histórico online." },
+      { title: "Análise de exames", desc: "Interpretação completa dos resultados." },
     ],
-    highlight: false,
+    buttonText: "Começar agora",
+    buttonIcon: MoveRight,
+    buttonVariant: "outline" as const,
   },
   {
     name: "Completo",
-    price: "1.500",
-    period: "/trimestre",
-    description: "O plano mais procurado. Cuidado ampliado com acompanhamento próximo.",
+    price: "R$ 1.500",
+    period: "/ trimestre",
+    badge: true,
+    description:
+      "O plano mais procurado. Cuidado ampliado com arteterapia e suporte estendido.",
     features: [
-      "4 consultas por trimestre",
-      "Acesso à plataforma digital",
-      "Análise prioritária de exames",
-      "Sessão de arteterapia",
-      "Suporte ampliado por mensagem",
+      { title: "4 consultas por trimestre", desc: "Mais frequência no acompanhamento." },
+      { title: "Análise prioritária de exames", desc: "Resultados analisados com prioridade." },
+      { title: "Sessão de arteterapia inclusa", desc: "Cuidado integral corpo e mente." },
     ],
-    highlight: true,
+    buttonText: "Escolher Completo",
+    buttonIcon: MoveRight,
+    buttonVariant: "default" as const,
   },
   {
     name: "Premium",
-    price: "1.680",
-    period: "/trimestre",
-    description: "Cuidado completo e personalizado para quem quer o melhor acompanhamento.",
+    price: "R$ 1.680",
+    period: "/ trimestre",
+    badge: false,
+    description:
+      "Cuidado completo e personalizado para quem quer o melhor acompanhamento possível.",
     features: [
-      "5 consultas por trimestre",
-      "Acesso total à plataforma",
-      "Análise prioritária de exames",
-      "2 sessões de arteterapia",
-      "Suporte prioritário 24h",
-      "Plano de saúde personalizado",
+      { title: "5 consultas por trimestre", desc: "Máxima frequência de acompanhamento." },
+      { title: "2 sessões de arteterapia", desc: "Saúde emocional como prioridade." },
+      { title: "Suporte prioritário 24h", desc: "Canal direto com a Dra. Mayra." },
     ],
-    highlight: false,
+    buttonText: "Escolher Premium",
+    buttonIcon: MoveRight,
+    buttonVariant: "outline" as const,
   },
 ];
 
@@ -57,18 +71,18 @@ export function Programs() {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <span className="text-sm font-medium text-secondary tracking-widest uppercase">
+          <Badge variant="outline" className="text-sm font-medium tracking-widest">
             Programas
-          </span>
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mt-2">
+          </Badge>
+          <h2 className="text-3xl md:text-5xl font-bold text-foreground mt-4 font-serif tracking-tight">
             Escolha o cuidado ideal para você
           </h2>
-          <p className="text-muted-foreground mt-4 max-w-2xl mx-auto">
+          <p className="text-muted-foreground mt-4 max-w-2xl mx-auto text-lg">
             Programas trimestrais pensados para oferecer acompanhamento contínuo e personalizado.
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {plans.map((plan, i) => (
             <motion.div
               key={plan.name}
@@ -76,46 +90,53 @@ export function Programs() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1, duration: 0.5 }}
-              className={`relative rounded-2xl p-6 border transition-all ${
-                plan.highlight
-                  ? "bg-primary text-primary-foreground border-primary shadow-xl scale-105"
-                  : "bg-card border-border hover:border-primary/30 hover:shadow-lg"
-              }`}
             >
-              {plan.highlight && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-secondary text-secondary-foreground text-xs font-medium px-3 py-1 rounded-full">
-                  Mais popular
-                </span>
-              )}
-              <h3 className="font-serif text-xl font-semibold mb-1">{plan.name}</h3>
-              <p className={`text-sm mb-4 ${plan.highlight ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
-                {plan.description}
-              </p>
-              <div className="flex items-baseline gap-1 mb-6">
-                <span className="text-sm">R$</span>
-                <span className="text-4xl font-serif font-bold">{plan.price}</span>
-                <span className={`text-sm ${plan.highlight ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                  {plan.period}
-                </span>
-              </div>
-              <ul className="space-y-3 mb-6">
-                {plan.features.map((f) => (
-                  <li key={f} className="flex items-center gap-2 text-sm">
-                    <Check className={`w-4 h-4 shrink-0 ${plan.highlight ? "text-primary-foreground" : "text-primary"}`} />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <Button
-                className={`w-full rounded-full ${
-                  plan.highlight
-                    ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90"
-                    : ""
-                }`}
-                variant={plan.highlight ? "default" : "outline"}
-              >
-                Escolher {plan.name}
-              </Button>
+              <Card className="w-full rounded-2xl h-full flex flex-col">
+                <CardHeader>
+                  <CardTitle className="flex flex-row items-center gap-4 font-serif">
+                    {plan.name}
+                    {plan.badge && (
+                      <Badge className="bg-primary text-primary-foreground">
+                        Mais popular
+                      </Badge>
+                    )}
+                  </CardTitle>
+                  <CardDescription className="text-sm">
+                    {plan.description}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col flex-1">
+                  <div className="flex flex-col gap-8 flex-1 justify-between">
+                    <div>
+                      <p className="flex items-baseline gap-1">
+                        <span className="text-4xl font-serif font-bold">{plan.price}</span>
+                        <span className="text-sm text-muted-foreground">
+                          {plan.period}
+                        </span>
+                      </p>
+                    </div>
+                    <div className="flex flex-col gap-4">
+                      {plan.features.map((feature) => (
+                        <div key={feature.title} className="flex flex-row gap-3">
+                          <Check className="w-4 h-4 mt-1 text-primary shrink-0" />
+                          <div className="flex flex-col">
+                            <p className="text-sm font-medium">{feature.title}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {feature.desc}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <Button
+                      variant={plan.buttonVariant}
+                      className="w-full gap-2 rounded-full mt-auto"
+                    >
+                      {plan.buttonText} <plan.buttonIcon className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             </motion.div>
           ))}
         </div>
@@ -125,17 +146,20 @@ export function Programs() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mt-12 max-w-3xl mx-auto bg-card rounded-2xl border border-border p-8 text-center"
         >
-          <h3 className="font-serif text-2xl font-semibold text-foreground mb-2">
-            Família Integral
-          </h3>
-          <p className="text-muted-foreground mb-4">
-            Programa especial para famílias. Condições diferenciadas para 2 ou mais membros da mesma família.
-          </p>
-          <Button variant="outline" className="rounded-full">
-            Saiba mais sobre o programa familiar
-          </Button>
+          <Card className="mt-12 max-w-3xl mx-auto rounded-2xl">
+            <CardContent className="p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="text-center md:text-left">
+                <CardTitle className="font-serif text-2xl mb-2">Família Integral</CardTitle>
+                <CardDescription className="text-sm max-w-md">
+                  Programa especial para famílias. Condições diferenciadas para 2 ou mais membros da mesma família.
+                </CardDescription>
+              </div>
+              <Button variant="outline" className="rounded-full gap-2 whitespace-nowrap">
+                Fale conosco <PhoneCall className="w-4 h-4" />
+              </Button>
+            </CardContent>
+          </Card>
         </motion.div>
       </div>
     </section>
