@@ -20,6 +20,7 @@ import Agendamento from "./pages/paciente/Agendamento";
 import PacienteExames from "./pages/paciente/Exames";
 import Historico from "./pages/paciente/Historico";
 import Anamnese from "./pages/paciente/Anamnese";
+import Amelia from "./pages/paciente/Amelia";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -62,6 +63,7 @@ const App = () => (
               <Route path="agendamento" element={<Agendamento />} />
               <Route path="exames" element={<PacienteExames />} />
               <Route path="historico" element={<Historico />} />
+              <Route path="amelia" element={<Amelia />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

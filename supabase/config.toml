@@ -11,3 +11,9 @@ verify_jwt = false
 
 [functions.stripe-webhook]
 verify_jwt = false
+
+[functions.amelia-chat]
+verify_jwt = false
+
+[functions.amelia-summarize]
+verify_jwt = false

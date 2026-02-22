@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CalendarPlus, Clock, FileText, Heart, ClipboardList, Lock } from "lucide-react";
+import { CalendarPlus, Clock, FileText, Heart, ClipboardList, Lock, Bot } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -192,6 +192,7 @@ export default function PacienteDashboard() {
           { to: "/paciente/agendamento", icon: CalendarPlus, label: "Agendar Consulta", sub: "Marque um horário", color: "text-primary" },
           { to: "/paciente/exames", icon: FileText, label: "Meus Exames", sub: "Envie e acompanhe", color: "text-secondary" },
           { to: "/paciente/historico", icon: Clock, label: "Histórico", sub: "Consultas e registros", color: "text-muted-foreground" },
+          { to: "/paciente/amelia", icon: Bot, label: "Falar com Amélia", sub: "Acolhimento e orientação", color: "text-primary" },
         ].map((item) =>
           anamnesisCompleted ? (
             <Link key={item.to} to={item.to}>
