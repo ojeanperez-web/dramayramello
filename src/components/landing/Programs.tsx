@@ -16,7 +16,7 @@ import { useState } from "react";
 const plans = [
   {
     name: "Essencial",
-    priceId: "price_1T3j4N44m5fEdcfkpnK4Id4i",
+    priceId: "price_1T3jOm44m5fEdcfkynBXFbrK",
     price: "R$ 530",
     period: "/ ano",
     badge: false,
@@ -38,7 +38,7 @@ const plans = [
     period: "/ ano",
     badge: true,
     description:
-      "O plano mais procurado. Cuidado ampliado com arteterapia e suporte estendido.",
+      "O plano mais procurado. Cuidado ampliado com suporte estendido.",
     features: [
       { title: "2 consultas online por ano", desc: "Acompanhamento médico à distância." },
       { title: "2 consultas presenciais por ano", desc: "Atendimento presencial dedicado." },
@@ -67,6 +67,26 @@ const plans = [
     buttonText: "Escolher Cuidado Total",
     buttonIcon: MoveRight,
     buttonVariant: "outline" as const,
+  },
+];
+
+const consultations = [
+  {
+    name: "Consulta Avulsa Online",
+    priceId: "price_1T3jYl44m5fEdcfk5WNkPgA4",
+    price: "R$ 350",
+    description: "Para quem quer me conhecer.",
+    buttonText: "Agendar online",
+    buttonIcon: MoveRight,
+  },
+  {
+    name: "Consulta Avulsa Presencial",
+    priceId: "price_1T3jZk44m5fEdcfk3D7Njs4i",
+    price: "R$ 440",
+    description: "Para quem quer me conhecer ou para uma emergência.",
+    location: "Santa Bárbara d'Oeste",
+    buttonText: "Agendar presencial",
+    buttonIcon: MoveRight,
   },
 ];
 
@@ -181,6 +201,62 @@ export function Programs() {
                     >
                       {loadingPlan === plan.priceId ? "Processando..." : plan.buttonText}{" "}
                       <plan.buttonIcon className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Consultas Avulsas */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mt-16 text-center"
+        >
+          <h3 className="text-2xl md:text-3xl font-bold text-foreground font-serif tracking-tight mb-2">
+            Consultas Avulsas
+          </h3>
+          <p className="text-muted-foreground mb-8 text-lg">
+            Atendimento pontual, sem compromisso com programa anual.
+          </p>
+        </motion.div>
+
+        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          {consultations.map((item, i) => (
+            <motion.div
+              key={item.name}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.1, duration: 0.5 }}
+            >
+              <Card className="w-full rounded-2xl h-full flex flex-col">
+                <CardHeader>
+                  <CardTitle className="font-serif">{item.name}</CardTitle>
+                  <CardDescription className="text-sm">
+                    {item.description}
+                  </CardDescription>
+                  {"location" in item && item.location && (
+                    <p className="text-xs text-muted-foreground mt-1">📍 {item.location}</p>
+                  )}
+                </CardHeader>
+                <CardContent className="flex flex-col flex-1">
+                  <div className="flex flex-col gap-6 flex-1 justify-between">
+                    <p className="flex items-baseline gap-1">
+                      <span className="text-4xl font-serif font-bold">{item.price}</span>
+                      <span className="text-sm text-muted-foreground">/ consulta</span>
+                    </p>
+                    <Button
+                      variant="outline"
+                      className="w-full gap-2 rounded-full mt-auto"
+                      onClick={() => handleCheckout(item.priceId, item.name)}
+                      disabled={loadingPlan === item.priceId}
+                    >
+                      {loadingPlan === item.priceId ? "Processando..." : item.buttonText}{" "}
+                      <item.buttonIcon className="w-4 h-4" />
                     </Button>
                   </div>
                 </CardContent>
