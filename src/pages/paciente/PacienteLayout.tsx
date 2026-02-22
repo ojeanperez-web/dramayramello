@@ -79,9 +79,9 @@ export default function PacienteLayout() {
   };
 
   return (
-    <div className="dark min-h-screen bg-background text-foreground flex">
+    <div className="min-h-screen bg-background text-foreground flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex flex-col w-64 border-r border-border bg-card">
+      <aside className="hidden md:flex flex-col w-64 border-r border-border bg-card/80 backdrop-blur-sm">
         <div className="p-6 border-b border-border">
           <h1 className="font-serif text-lg font-semibold text-primary">Dra. Mayra Mello</h1>
           <p className="text-xs text-muted-foreground mt-1">Área do Paciente</p>
