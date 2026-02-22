@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      anamnesis: {
+        Row: {
+          ai_attention_points: Json | null
+          ai_suggested_exams: Json | null
+          ai_summary: string | null
+          completed_at: string | null
+          created_at: string
+          id: string
+          patient_id: string
+          responses: Json
+        }
+        Insert: {
+          ai_attention_points?: Json | null
+          ai_suggested_exams?: Json | null
+          ai_summary?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          patient_id: string
+          responses?: Json
+        }
+        Update: {
+          ai_attention_points?: Json | null
+          ai_suggested_exams?: Json | null
+          ai_summary?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          patient_id?: string
+          responses?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anamnesis_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       appointments: {
         Row: {
           appointment_type: string
@@ -160,6 +201,7 @@ export type Database = {
           active: boolean
           address: string | null
           allergies: string[] | null
+          anamnesis_completed: boolean
           comorbidities: string[] | null
           cpf: string | null
           created_at: string
@@ -179,6 +221,7 @@ export type Database = {
           active?: boolean
           address?: string | null
           allergies?: string[] | null
+          anamnesis_completed?: boolean
           comorbidities?: string[] | null
           cpf?: string | null
           created_at?: string
@@ -198,6 +241,7 @@ export type Database = {
           active?: boolean
           address?: string | null
           allergies?: string[] | null
+          anamnesis_completed?: boolean
           comorbidities?: string[] | null
           cpf?: string | null
           created_at?: string
