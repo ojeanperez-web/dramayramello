@@ -57,7 +57,7 @@ export default function Cadastro() {
     e.preventDefault();
     setLoading(true);
 
-    const { error } = await supabase.auth.signUp({
+    const { data: signUpData, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -74,6 +74,17 @@ export default function Cadastro() {
       });
       setLoading(false);
       return;
+    }
+
+    // Link payment to the new user
+    if (sessionId && signUpData.user?.id) {
+      try {
+        await supabase.functions.invoke("verify-payment", {
+          body: { sessionId, linkUserId: signUpData.user.id },
+        });
+      } catch (e) {
+        console.error("Failed to link payment:", e);
+      }
     }
 
     toast({
