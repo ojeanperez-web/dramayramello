@@ -49,7 +49,7 @@ export function ContactSection() {
 
     setLoading(true);
 
-    const phone = "5519999999999"; // Replace with actual WhatsApp number
+    const phone = "5519999959730";
     const text = encodeURIComponent(
       `Olá, Dra. Mayra! Meu nome é ${result.data.name}.\n\n${result.data.message}\n\nMeu e-mail: ${result.data.email}`
     );
@@ -107,7 +107,7 @@ export function ContactSection() {
                   </div>
                   <div>
                     <p className="text-sm font-medium">E-mail</p>
-                    <p className="text-sm text-muted-foreground">contato@dramayramello.com</p>
+                    <p className="text-sm text-muted-foreground">estouaqui@mayramello.com</p>
                   </div>
                 </CardContent>
               </Card>
@@ -119,7 +119,7 @@ export function ContactSection() {
                   </div>
                   <div>
                     <p className="text-sm font-medium">WhatsApp</p>
-                    <p className="text-sm text-muted-foreground">(19) 99999-9999</p>
+                    <p className="text-sm text-muted-foreground">(19) 99995-9730</p>
                   </div>
                 </CardContent>
               </Card>
@@ -131,7 +131,7 @@ export function ContactSection() {
                   </div>
                   <div>
                     <p className="text-sm font-medium">Localização</p>
-                    <p className="text-sm text-muted-foreground">Santa Bárbara d'Oeste, SP</p>
+                    <p className="text-sm text-muted-foreground">Americana - Santa Bárbara d'Oeste - Campinas</p>
                   </div>
                 </CardContent>
               </Card>
