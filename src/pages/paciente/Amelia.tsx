@@ -11,7 +11,7 @@ import { AnimatePresence, motion } from "motion/react";
 type Msg = { role: "user" | "assistant"; content: string };
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/amelia-chat`;
-const WHATSAPP_NUMBER = "5500000000000";
+const WHATSAPP_NUMBER = "5519999959730";
 const WHATSAPP_MSG = encodeURIComponent(
   "Olá, passei pela Amélia agora e ela me pediu para deixar um recado para você. Ela deixou na minha ficha."
 );
