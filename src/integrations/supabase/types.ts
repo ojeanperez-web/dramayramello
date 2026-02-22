@@ -286,8 +286,10 @@ export type Database = {
       payments: {
         Row: {
           amount_total: number
+          coupon_code: string | null
           created_at: string
           currency: string
+          discount_amount: number | null
           id: string
           patient_id: string | null
           price_id: string | null
@@ -299,8 +301,10 @@ export type Database = {
         }
         Insert: {
           amount_total?: number
+          coupon_code?: string | null
           created_at?: string
           currency?: string
+          discount_amount?: number | null
           id?: string
           patient_id?: string | null
           price_id?: string | null
@@ -312,8 +316,10 @@ export type Database = {
         }
         Update: {
           amount_total?: number
+          coupon_code?: string | null
           created_at?: string
           currency?: string
+          discount_amount?: number | null
           id?: string
           patient_id?: string | null
           price_id?: string | null
