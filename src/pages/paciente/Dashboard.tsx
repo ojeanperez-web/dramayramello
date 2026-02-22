@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -58,6 +59,7 @@ const statusColors: Record<string, string> = {
 
 export default function PacienteDashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [patient, setPatient] = useState<PatientData | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [exams, setExams] = useState<Exam[]>([]);
@@ -68,9 +70,14 @@ export default function PacienteDashboard() {
     const fetchData = async () => {
       const { data: patientData } = await supabase
         .from("patients")
-        .select("id, full_name, program, program_start_date, allergies")
+        .select("id, full_name, program, program_start_date, allergies, anamnesis_completed")
         .eq("user_id", user.id)
         .maybeSingle();
+
+      if (patientData && !patientData.anamnesis_completed) {
+        navigate("/paciente/anamnese", { replace: true });
+        return;
+      }
 
       if (patientData) {
         setPatient(patientData);
