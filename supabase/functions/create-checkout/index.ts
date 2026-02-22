@@ -41,7 +41,7 @@ serve(async (req) => {
       customer: customerId,
       customer_email: customerId ? undefined : user.email,
       line_items: [{ price: priceId, quantity: 1 }],
-      mode: "subscription",
+      mode: "payment",
       success_url: `${req.headers.get("origin")}/paciente/dashboard?checkout=success`,
       cancel_url: `${req.headers.get("origin")}/#programas`,
     });
