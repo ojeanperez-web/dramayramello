@@ -23,7 +23,7 @@ const plans = [
     description:
       "Para quem busca acompanhamento contínuo com consultas regulares e suporte digital.",
     features: [
-      { title: "3 consultas por trimestre", desc: "Acompanhamento mensal regular." },
+      { title: "2 consultas online por ano", desc: "Acompanhamento médico à distância." },
       { title: "Acesso à plataforma digital", desc: "Seus exames e histórico online." },
       { title: "Análise de exames", desc: "Interpretação completa dos resultados." },
     ],
@@ -40,9 +40,10 @@ const plans = [
     description:
       "O plano mais procurado. Cuidado ampliado com arteterapia e suporte estendido.",
     features: [
-      { title: "4 consultas por trimestre", desc: "Mais frequência no acompanhamento." },
+      { title: "2 consultas online por ano", desc: "Acompanhamento médico à distância." },
+      { title: "2 consultas presenciais por ano", desc: "Atendimento presencial dedicado." },
+      { title: "Acesso à plataforma digital", desc: "Seus exames e histórico online." },
       { title: "Análise prioritária de exames", desc: "Resultados analisados com prioridade." },
-      { title: "Sessão de arteterapia inclusa", desc: "Cuidado integral corpo e mente." },
     ],
     buttonText: "Escolher Completo",
     buttonIcon: MoveRight,
@@ -57,9 +58,11 @@ const plans = [
     description:
       "Cuidado completo e personalizado para quem quer o melhor acompanhamento possível.",
     features: [
-      { title: "5 consultas por trimestre", desc: "Máxima frequência de acompanhamento." },
-      { title: "2 sessões de arteterapia", desc: "Saúde emocional como prioridade." },
-      { title: "Suporte prioritário 24h", desc: "Canal direto com a Dra. Mayra." },
+      { title: "3 consultas online por ano", desc: "Máxima frequência à distância." },
+      { title: "3 consultas presenciais por ano", desc: "Atendimento presencial completo." },
+      { title: "Análise de exames", desc: "Interpretação completa dos resultados." },
+      { title: "Suporte prioritário", desc: "Canal direto com a Dra. Mayra." },
+      { title: "Convite para workshops", desc: "Acesso a futuros eventos exclusivos." },
     ],
     buttonText: "Escolher Cuidado Total",
     buttonIcon: MoveRight,
