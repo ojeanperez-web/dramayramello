@@ -94,27 +94,17 @@ export function Programs() {
   const { toast } = useToast();
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
 
-  const handleCheckout = async (priceId: string, planName: string) => {
+  const handleCheckout = async (priceId: string) => {
     setLoadingPlan(priceId);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        toast({
-          title: "Faça login primeiro",
-          description: "Você precisa estar logado para assinar um plano.",
-          variant: "destructive",
-        });
-        window.location.href = "/login";
-        return;
-      }
-
+      // Guest checkout — no login required
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: { priceId },
       });
 
       if (error) throw error;
       if (data?.url) {
-        window.open(data.url, "_blank");
+        window.location.href = data.url;
       }
     } catch (err: any) {
       toast({
@@ -196,7 +186,7 @@ export function Programs() {
                     <Button
                       variant={plan.buttonVariant}
                       className="w-full gap-2 rounded-full mt-auto"
-                      onClick={() => handleCheckout(plan.priceId, plan.name)}
+                      onClick={() => handleCheckout(plan.priceId)}
                       disabled={loadingPlan === plan.priceId}
                     >
                       {loadingPlan === plan.priceId ? "Processando..." : plan.buttonText}{" "}
@@ -252,7 +242,7 @@ export function Programs() {
                     <Button
                       variant="outline"
                       className="w-full gap-2 rounded-full mt-auto"
-                      onClick={() => handleCheckout(item.priceId, item.name)}
+                      onClick={() => handleCheckout(item.priceId)}
                       disabled={loadingPlan === item.priceId}
                     >
                       {loadingPlan === item.priceId ? "Processando..." : item.buttonText}{" "}
