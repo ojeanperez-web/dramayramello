@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Users, CalendarDays, FileText, LogOut, DollarSign,
+  LayoutDashboard, Users, CalendarDays, FileText, LogOut, DollarSign, Ticket,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import {
@@ -13,6 +13,7 @@ const items = [
   { title: "Dashboard", url: "/admin/dashboard", icon: LayoutDashboard },
   { title: "Pacientes", url: "/admin/pacientes", icon: Users },
   { title: "Agenda", url: "/admin/agenda", icon: CalendarDays },
+  { title: "Créditos", url: "/admin/creditos", icon: Ticket },
   { title: "Exames", url: "/admin/exames", icon: FileText },
   { title: "Financeiro", url: "/admin/financeiro", icon: DollarSign },
 ];
