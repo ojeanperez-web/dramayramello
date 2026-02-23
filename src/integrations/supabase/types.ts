@@ -217,6 +217,9 @@ export type Database = {
       }
       exams: {
         Row: {
+          ai_attention_points: Json | null
+          ai_pre_analysis: string | null
+          ai_suggested_conduct: Json | null
           analyzed_at: string | null
           cids: string[] | null
           created_at: string
@@ -232,6 +235,9 @@ export type Database = {
           uploaded_by: string | null
         }
         Insert: {
+          ai_attention_points?: Json | null
+          ai_pre_analysis?: string | null
+          ai_suggested_conduct?: Json | null
           analyzed_at?: string | null
           cids?: string[] | null
           created_at?: string
@@ -247,6 +253,9 @@ export type Database = {
           uploaded_by?: string | null
         }
         Update: {
+          ai_attention_points?: Json | null
+          ai_pre_analysis?: string | null
+          ai_suggested_conduct?: Json | null
           analyzed_at?: string | null
           cids?: string[] | null
           created_at?: string

@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.amelia-summarize]
 verify_jwt = false
+
+[functions.analyze-exam]
+verify_jwt = false

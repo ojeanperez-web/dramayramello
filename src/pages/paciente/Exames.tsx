@@ -1,13 +1,13 @@
 import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, FileText, AlertCircle, CheckCircle2, Clock, AlertTriangle } from "lucide-react";
+import { Upload, FileText, AlertCircle, CheckCircle2, Clock, AlertTriangle, MessageCircle } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +34,7 @@ export default function PacienteExames() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [patientId, setPatientId] = useState<string | null>(null);
+  const [patientName, setPatientName] = useState<string>("");
   const [exams, setExams] = useState<Exam[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -55,12 +56,13 @@ export default function PacienteExames() {
     if (!user) return;
     supabase
       .from("patients")
-      .select("id")
+      .select("id, full_name")
       .eq("user_id", user.id)
       .maybeSingle()
       .then(({ data }) => {
         if (data) {
           setPatientId(data.id);
+          setPatientName(data.full_name);
           fetchExams(data.id);
         } else {
           setLoading(false);
@@ -68,9 +70,26 @@ export default function PacienteExames() {
       });
   }, [user, fetchExams]);
 
+  const triggerAIAnalysis = async (examId: string) => {
+    try {
+      await supabase.functions.invoke("analyze-exam", { body: { exam_id: examId } });
+    } catch (err) {
+      console.error("AI analysis error:", err);
+    }
+  };
+
+  const openWhatsApp = () => {
+    const msg = encodeURIComponent(
+      `Olá Dra., ${patientName} por aqui. Acabei de subir um novo exame na plataforma. Qualquer coisa estou por aqui.`
+    );
+    window.open(`https://wa.me/5519999959730?text=${msg}`, "_blank");
+  };
+
   const handleUpload = async (files: FileList | null) => {
     if (!files || !patientId || !user) return;
     setUploading(true);
+
+    const uploadedExamIds: string[] = [];
 
     for (const file of Array.from(files)) {
       const filePath = `${user.id}/${Date.now()}_${file.name}`;
@@ -82,18 +101,38 @@ export default function PacienteExames() {
       }
 
       const { data: urlData } = supabase.storage.from("exams").getPublicUrl(filePath);
-
       const examName = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]/g, " ");
-      await supabase.from("exams").insert({
+
+      const { data: insertedExam } = await supabase.from("exams").insert({
         patient_id: patientId,
         exam_name: examName,
         file_name: file.name,
         file_url: urlData.publicUrl,
         uploaded_by: user.id,
-      });
+      }).select("id").single();
+
+      if (insertedExam) uploadedExamIds.push(insertedExam.id);
     }
 
-    toast({ title: "Exames enviados com sucesso!" });
+    // Trigger AI analysis in background for each exam
+    uploadedExamIds.forEach((id) => triggerAIAnalysis(id));
+
+    toast({
+      title: "Exames enviados com sucesso!",
+      description: "A Amélia está analisando seus exames.",
+      action: (
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-1.5 border-green-500/30 text-green-500 hover:bg-green-500/10"
+          onClick={openWhatsApp}
+        >
+          <MessageCircle className="w-4 h-4" />
+          Avisar a Dra. Mayra
+        </Button>
+      ),
+    });
+
     fetchExams(patientId);
     setUploading(false);
   };

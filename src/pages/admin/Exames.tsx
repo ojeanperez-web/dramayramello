@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -10,13 +10,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { FileText, AlertTriangle, CheckCircle, Clock } from "lucide-react";
+import { FileText, AlertTriangle, CheckCircle, Clock, Brain, Sparkles } from "lucide-react";
 
 const statusConfig: Record<string, { label: string; color: string; icon: any }> = {
   pendente: { label: "Pendente", color: "bg-muted text-muted-foreground", icon: Clock },
   normal: { label: "Normal", color: "bg-secondary/20 text-secondary", icon: CheckCircle },
   atencao: { label: "Atenção", color: "bg-primary/20 text-primary", icon: AlertTriangle },
   urgente: { label: "Urgente", color: "bg-destructive/20 text-destructive", icon: AlertTriangle },
+};
+
+const riskColors: Record<string, string> = {
+  alto: "bg-red-500/20 text-red-400 border-red-500/30",
+  medio: "bg-orange-500/20 text-orange-400 border-orange-500/30",
+  baixo: "bg-green-500/20 text-green-400 border-green-500/30",
 };
 
 export default function Exames() {
@@ -48,6 +54,15 @@ export default function Exames() {
     });
   };
 
+  const prefillFromAI = () => {
+    if (!selected?.ai_pre_analysis) return;
+    setForm((p) => ({
+      ...p,
+      full_interpretation: p.full_interpretation || selected.ai_pre_analysis,
+    }));
+    toast({ title: "Pré-análise da Amélia aplicada nos campos" });
+  };
+
   const handleSave = async () => {
     if (!selected) return;
     setSaving(true);
@@ -66,6 +81,9 @@ export default function Exames() {
 
   if (loading) return <div className="flex items-center justify-center h-64"><div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" /></div>;
 
+  const aiPoints = selected?.ai_attention_points as any[] | null;
+  const aiConduct = selected?.ai_suggested_conduct as any[] | null;
+
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-serif font-bold">Exames</h1>
@@ -79,6 +97,7 @@ export default function Exames() {
           ) : (
             exams.map((exam) => {
               const cfg = statusConfig[exam.status] || statusConfig.pendente;
+              const hasAI = !!exam.ai_pre_analysis;
               return (
                 <Card
                   key={exam.id}
@@ -88,7 +107,10 @@ export default function Exames() {
                   <CardContent className="py-3 px-4">
                     <div className="flex items-center justify-between mb-1">
                       <p className="text-sm font-medium truncate">{exam.exam_name}</p>
-                      <Badge className={`rounded-full text-[10px] ${cfg.color}`}>{cfg.label}</Badge>
+                      <div className="flex items-center gap-1">
+                        {hasAI && <Sparkles className="w-3 h-3 text-primary" />}
+                        <Badge className={`rounded-full text-[10px] ${cfg.color}`}>{cfg.label}</Badge>
+                      </div>
                     </div>
                     <p className="text-xs text-muted-foreground">{(exam.patients as any)?.full_name}</p>
                     <p className="text-xs text-muted-foreground mt-1">{format(new Date(exam.created_at), "dd/MM/yyyy", { locale: ptBR })}</p>
@@ -99,33 +121,84 @@ export default function Exames() {
           )}
         </div>
 
-        {/* Viewer */}
-        <Card className="bg-card border-border min-h-[400px]">
-          <CardContent className="flex items-center justify-center h-full py-8">
-            {selected ? (
-              <div className="text-center space-y-4">
-                <FileText className="w-16 h-16 text-muted-foreground/30 mx-auto" />
-                <p className="text-sm text-muted-foreground">
-                  {selected.file_url ? (
-                    <a href={selected.file_url} target="_blank" rel="noopener noreferrer" className="text-primary underline">
-                      Abrir arquivo: {selected.file_name || "documento"}
-                    </a>
-                  ) : (
-                    "Nenhum arquivo anexado a este exame."
-                  )}
-                </p>
-                <div className="text-left max-w-md mx-auto">
-                  <p className="text-sm"><span className="text-muted-foreground">Exame:</span> {selected.exam_name}</p>
-                  <p className="text-sm"><span className="text-muted-foreground">Paciente:</span> {(selected.patients as any)?.full_name}</p>
+        {/* Viewer + AI Pre-analysis */}
+        <div className="space-y-4">
+          <Card className="bg-card border-border min-h-[200px]">
+            <CardContent className="flex items-center justify-center h-full py-8">
+              {selected ? (
+                <div className="text-center space-y-4">
+                  <FileText className="w-16 h-16 text-muted-foreground/30 mx-auto" />
+                  <p className="text-sm text-muted-foreground">
+                    {selected.file_url ? (
+                      <a href={selected.file_url} target="_blank" rel="noopener noreferrer" className="text-primary underline">
+                        Abrir arquivo: {selected.file_name || "documento"}
+                      </a>
+                    ) : (
+                      "Nenhum arquivo anexado a este exame."
+                    )}
+                  </p>
+                  <div className="text-left max-w-md mx-auto">
+                    <p className="text-sm"><span className="text-muted-foreground">Exame:</span> {selected.exam_name}</p>
+                    <p className="text-sm"><span className="text-muted-foreground">Paciente:</span> {(selected.patients as any)?.full_name}</p>
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <p className="text-muted-foreground">Selecione um exame para visualizar.</p>
-            )}
-          </CardContent>
-        </Card>
+              ) : (
+                <p className="text-muted-foreground">Selecione um exame para visualizar.</p>
+              )}
+            </CardContent>
+          </Card>
 
-        {/* Analysis */}
+          {/* AI Pre-analysis Section */}
+          {selected?.ai_pre_analysis && (
+            <Card className="bg-card border-primary/20">
+              <CardContent className="py-4 px-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Brain className="w-4 h-4 text-primary" />
+                    <h3 className="text-sm font-semibold">Pré-análise Amélia</h3>
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={prefillFromAI} className="text-xs text-primary">
+                    Usar nos campos →
+                  </Button>
+                </div>
+
+                <p className="text-sm text-muted-foreground whitespace-pre-wrap">{selected.ai_pre_analysis}</p>
+
+                {aiPoints && aiPoints.length > 0 && (
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground uppercase mb-2">Pontos de Atenção</p>
+                    <div className="space-y-1.5">
+                      {aiPoints.map((p: any, i: number) => (
+                        <div key={i} className="flex items-start gap-2">
+                          <Badge variant="outline" className={`text-[10px] shrink-0 ${riskColors[p.level] || ""}`}>
+                            {p.level}
+                          </Badge>
+                          <p className="text-xs text-foreground/80">{p.text}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {aiConduct && aiConduct.length > 0 && (
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground uppercase mb-2">Sugestões de Conduta</p>
+                    <div className="space-y-1.5">
+                      {aiConduct.map((c: any, i: number) => (
+                        <div key={i} className="text-xs">
+                          <span className="font-medium text-foreground">{c.action}</span>
+                          <span className="text-muted-foreground"> — {c.reason}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </div>
+
+        {/* Analysis Form */}
         <div className="space-y-4">
           <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Análise</h2>
 
