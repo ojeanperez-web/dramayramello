@@ -113,14 +113,7 @@ export default function Agendamento() {
   // Get available credits for the selected type (presencial can be used as online)
   const creditsForType = useMemo(() => {
     if (!consultType) return [];
-    if (consultType === "online") {
-      // Online credits first, then presencial credits (downgrade)
-      return [
-        ...credits.filter((c) => c.credit_type === "online"),
-        ...credits.filter((c) => c.credit_type === "presencial"),
-      ];
-    }
-    return credits.filter((c) => c.credit_type === "presencial");
+    return credits.filter((c) => c.credit_type === consultType);
   }, [credits, consultType]);
 
   const slotsForDate = date
@@ -261,18 +254,18 @@ export default function Agendamento() {
               {/* Online card */}
               <Card
                 onClick={() => {
-                  if (creditSummary.online + creditSummary.presencial === 0) return;
+                  if (creditSummary.online === 0) return;
                   setConsultType("online");
                   // Auto-select first available credit
                   const onlineCredits = credits.filter((c) => c.credit_type === "online");
-                  const presencialCredits = credits.filter((c) => c.credit_type === "presencial");
-                  const firstCredit = onlineCredits[0] || presencialCredits[0];
+                  const firstCredit = onlineCredits[0];
+                  setSelectedCreditId(firstCredit?.id || null);
                   setSelectedCreditId(firstCredit?.id || null);
                   setStep(1);
                 }}
                 className={cn(
                   "cursor-pointer transition-all hover:border-primary/50",
-                  creditSummary.online + creditSummary.presencial === 0 && "opacity-50 cursor-not-allowed"
+                  creditSummary.online === 0 && "opacity-50 cursor-not-allowed"
                 )}
               >
                 <CardContent className="p-5">
@@ -281,7 +274,7 @@ export default function Agendamento() {
                       <p className="font-medium">Consulta Online</p>
                       <p className="text-xs text-muted-foreground mt-1">Telemedicina</p>
                     </div>
-                    <Badge>{creditSummary.online + creditSummary.presencial} disponíveis</Badge>
+                    <Badge>{creditSummary.online} disponíveis</Badge>
                   </div>
                 </CardContent>
               </Card>
