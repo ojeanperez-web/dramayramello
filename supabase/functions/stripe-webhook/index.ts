@@ -100,7 +100,7 @@ serve(async (req) => {
           console.log(`[STRIPE-WEBHOOK] Payment record saved for session ${sessionId}`);
         }
 
-        // If customer email matches an existing patient, link them
+        // If customer email matches an existing patient, link them and create credits
         if (customerEmail) {
           const { data: patient } = await supabaseAdmin
             .from("patients")
@@ -109,11 +109,83 @@ serve(async (req) => {
             .maybeSingle();
 
           if (patient) {
+            // Link payment to patient
             await supabaseAdmin
               .from("payments")
               .update({ patient_id: patient.id, user_id: patient.user_id })
               .eq("stripe_session_id", sessionId);
             console.log(`[STRIPE-WEBHOOK] Linked payment to patient ${patient.id}`);
+
+            // Get the payment record to link credits
+            const { data: paymentRecord } = await supabaseAdmin
+              .from("payments")
+              .select("id")
+              .eq("stripe_session_id", sessionId)
+              .maybeSingle();
+
+            const paymentDbId = paymentRecord?.id || null;
+
+            // Create consultation credits based on price_id
+            const creditMap: Record<string, { credits: Array<{ type: string; total: number }>; expiryMonths: number; source: string }> = {
+              // Essencial — 2 online, 1 year
+              "price_1T3jOm44m5fEdcfkynBXFbrK": {
+                credits: [{ type: "online", total: 2 }],
+                expiryMonths: 12,
+                source: "essencial",
+              },
+              // Completo — 2 online + 2 presencial, 1 year
+              "price_1T3j6D44m5fEdcfkdG5yPBbX": {
+                credits: [{ type: "online", total: 2 }, { type: "presencial", total: 2 }],
+                expiryMonths: 12,
+                source: "completo",
+              },
+              // Cuidado Total — 3 online + 3 presencial, 1 year
+              "price_1T3j8V44m5fEdcfk6geqNzim": {
+                credits: [{ type: "online", total: 3 }, { type: "presencial", total: 3 }],
+                expiryMonths: 12,
+                source: "cuidado_total",
+              },
+              // Consulta avulsa online — 1 online, 3 months
+              "price_1T3jYl44m5fEdcfk5WNkPgA4": {
+                credits: [{ type: "online", total: 1 }],
+                expiryMonths: 3,
+                source: "avulsa_online",
+              },
+              // Consulta avulsa presencial — 1 presencial, 3 months
+              "price_1T3jZk44m5fEdcfk3D7Njs4i": {
+                credits: [{ type: "presencial", total: 1 }],
+                expiryMonths: 3,
+                source: "avulsa_presencial",
+              },
+            };
+
+            const mapping = priceId ? creditMap[priceId] : null;
+            if (mapping) {
+              const expiresAt = new Date();
+              expiresAt.setMonth(expiresAt.getMonth() + mapping.expiryMonths);
+
+              for (const credit of mapping.credits) {
+                const { error: creditError } = await supabaseAdmin
+                  .from("consultation_credits")
+                  .insert({
+                    patient_id: patient.id,
+                    credit_type: credit.type,
+                    total: credit.total,
+                    used: 0,
+                    source: mapping.source,
+                    payment_id: paymentDbId,
+                    expires_at: expiresAt.toISOString(),
+                  });
+
+                if (creditError) {
+                  console.error(`[STRIPE-WEBHOOK] Credit insert error: ${creditError.message}`);
+                } else {
+                  console.log(`[STRIPE-WEBHOOK] Created ${credit.total} ${credit.type} credits (${mapping.source}) for patient ${patient.id}`);
+                }
+              }
+            } else {
+              console.log(`[STRIPE-WEBHOOK] No credit mapping for price ${priceId}`);
+            }
           }
         }
 

@@ -1,15 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
+import { format, isPast, startOfDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Check, CalendarDays, Clock, ClipboardCheck, PartyPopper } from "lucide-react";
+import { Check, CalendarDays, Clock, ClipboardCheck, PartyPopper, AlertCircle } from "lucide-react";
 
 const steps = [
   { label: "Tipo", icon: ClipboardCheck },
@@ -18,27 +19,38 @@ const steps = [
   { label: "Sucesso", icon: PartyPopper },
 ];
 
-const consultTypes = [
-  { value: "avulsa", label: "Consulta Avulsa", price: "R$ 350", desc: "Consulta única" },
-  { value: "programa", label: "Programa", price: "Incluso", desc: "Consulta do programa ativo" },
-  { value: "familiar", label: "Familiar", price: "Incluso", desc: "Atendimento familiar" },
-  { value: "arteterapia", label: "Arteterapia", price: "R$ 300", desc: "Sessão de arteterapia" },
-  { value: "retorno", label: "Retorno", price: "R$ 250", desc: "Retorno de consulta" },
-  { value: "telemedicina", label: "Telemedicina", price: "R$ 280", desc: "Atendimento online" },
-];
+interface Credit {
+  id: string;
+  credit_type: string;
+  total: number;
+  used: number;
+  source: string;
+  expires_at: string;
+}
+
+const sourceLabels: Record<string, string> = {
+  essencial: "Essencial",
+  completo: "Completo",
+  cuidado_total: "Cuidado Total",
+  avulsa_online: "Avulsa Online",
+  avulsa_presencial: "Avulsa Presencial",
+};
 
 export default function Agendamento() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [step, setStep] = useState(0);
   const [patientId, setPatientId] = useState<string | null>(null);
-  const [type, setType] = useState("");
+  const [consultType, setConsultType] = useState<"online" | "presencial" | "">("");
+  const [selectedCreditId, setSelectedCreditId] = useState<string | null>(null);
   const [date, setDate] = useState<Date | undefined>();
   const [time, setTime] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [availableSlots, setAvailableSlots] = useState<any[]>([]);
   const [availableDates, setAvailableDates] = useState<Set<string>>(new Set());
+  const [credits, setCredits] = useState<Credit[]>([]);
+  const [loadingCredits, setLoadingCredits] = useState(true);
 
   useEffect(() => {
     if (!user) return;
@@ -52,7 +64,25 @@ export default function Agendamento() {
       });
   }, [user]);
 
-  // Fetch all future available slots
+  // Fetch credits
+  useEffect(() => {
+    if (!patientId) return;
+    const fetchCredits = async () => {
+      setLoadingCredits(true);
+      const { data } = await supabase
+        .from("consultation_credits")
+        .select("*")
+        .eq("patient_id", patientId)
+        .gte("expires_at", new Date().toISOString())
+        .order("expires_at");
+
+      setCredits((data ?? []).filter((c: Credit) => c.used < c.total));
+      setLoadingCredits(false);
+    };
+    fetchCredits();
+  }, [patientId]);
+
+  // Fetch available slots
   useEffect(() => {
     const fetchSlots = async () => {
       const today = format(new Date(), "yyyy-MM-dd");
@@ -71,55 +101,92 @@ export default function Agendamento() {
     fetchSlots();
   }, []);
 
+  // Group credits by type
+  const creditSummary = useMemo(() => {
+    const online = credits.filter((c) => c.credit_type === "online");
+    const presencial = credits.filter((c) => c.credit_type === "presencial");
+    const onlineAvail = online.reduce((sum, c) => sum + (c.total - c.used), 0);
+    const presencialAvail = presencial.reduce((sum, c) => sum + (c.total - c.used), 0);
+    return { online: onlineAvail, presencial: presencialAvail, total: onlineAvail + presencialAvail };
+  }, [credits]);
+
+  // Get available credits for the selected type (presencial can be used as online)
+  const creditsForType = useMemo(() => {
+    if (!consultType) return [];
+    if (consultType === "online") {
+      // Online credits first, then presencial credits (downgrade)
+      return [
+        ...credits.filter((c) => c.credit_type === "online"),
+        ...credits.filter((c) => c.credit_type === "presencial"),
+      ];
+    }
+    return credits.filter((c) => c.credit_type === "presencial");
+  }, [credits, consultType]);
+
   const slotsForDate = date
     ? availableSlots
         .filter((s: any) => s.slot_date === format(date, "yyyy-MM-dd"))
         .map((s: any) => s.slot_time.slice(0, 5))
     : [];
 
-  // Filter to only show full-hour slots (1h appointments)
   const fullHourSlots = slotsForDate.filter((s) => s.endsWith(":00"));
   const morningSlots = fullHourSlots.filter((s) => parseInt(s) < 12);
   const afternoonSlots = fullHourSlots.filter((s) => parseInt(s) >= 12);
 
   const handleSubmit = async () => {
-    if (!patientId || !date || !time || !type) return;
+    if (!patientId || !date || !time || !consultType || !selectedCreditId) return;
     setSubmitting(true);
 
     const dateStr = format(date, "yyyy-MM-dd");
 
-    // Mark the slot as booked
+    // Mark slot as booked
     await supabase
       .from("availability_slots")
       .update({ is_booked: true })
       .eq("slot_date", dateStr)
       .eq("slot_time", time);
 
+    // Create appointment
     const { error } = await supabase.from("appointments").insert({
       patient_id: patientId,
-      appointment_type: type,
+      appointment_type: consultType,
       scheduled_date: dateStr,
       scheduled_time: time,
       notes: notes || null,
     });
-    setSubmitting(false);
+
     if (error) {
+      setSubmitting(false);
       toast({ title: "Erro ao agendar", description: error.message, variant: "destructive" });
       return;
     }
-    // Remove from local state
+
+    // Increment used count on the credit
+    const credit = credits.find((c) => c.id === selectedCreditId);
+    if (credit) {
+      await supabase
+        .from("consultation_credits")
+        .update({ used: credit.used + 1 })
+        .eq("id", selectedCreditId);
+    }
+
+    // Update local state
     setAvailableSlots((prev) =>
       prev.filter((s: any) => !(s.slot_date === dateStr && s.slot_time.slice(0, 5) === time))
     );
+    setCredits((prev) =>
+      prev.map((c) => c.id === selectedCreditId ? { ...c, used: c.used + 1 } : c).filter((c) => c.used < c.total)
+    );
+    setSubmitting(false);
     setStep(3);
   };
 
-  const selectedType = consultTypes.find((c) => c.value === type);
-
   const isDateAvailable = (d: Date) => {
-    if (d < new Date(new Date().setHours(0, 0, 0, 0))) return false;
+    if (isPast(startOfDay(d)) && startOfDay(d) < startOfDay(new Date())) return false;
     return availableDates.has(format(d, "yyyy-MM-dd"));
   };
+
+  const selectedCredit = credits.find((c) => c.id === selectedCreditId);
 
   return (
     <div className="p-6 max-w-3xl mx-auto space-y-8">
@@ -127,6 +194,32 @@ export default function Agendamento() {
         <h1 className="font-serif text-3xl font-bold">Agendar Consulta</h1>
         <p className="text-muted-foreground mt-1">Siga os passos para marcar seu horário.</p>
       </div>
+
+      {/* Credits Summary */}
+      {!loadingCredits && step < 3 && (
+        <Card className="border-primary/20 bg-primary/5">
+          <CardContent className="p-5">
+            <p className="text-sm font-medium mb-3">Seus Créditos de Consulta</p>
+            {creditSummary.total === 0 ? (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <AlertCircle className="w-4 h-4" />
+                <p className="text-sm">Você não possui créditos disponíveis. Adquira um plano ou consulta avulsa.</p>
+              </div>
+            ) : (
+              <div className="flex gap-4">
+                <div className="flex items-center gap-2">
+                  <Badge variant="secondary">{creditSummary.online}</Badge>
+                  <span className="text-sm">Online</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant="secondary">{creditSummary.presencial}</Badge>
+                  <span className="text-sm">Presencial</span>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Progress Bar */}
       <div className="flex items-center justify-between">
@@ -150,35 +243,143 @@ export default function Agendamento() {
         ))}
       </div>
 
-      {/* Step 0: Type Selection */}
+      {/* Step 0: Choose consultation type */}
       {step === 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {consultTypes.map((c) => (
-            <Card
-              key={c.value}
-              onClick={() => { setType(c.value); setStep(1); }}
-              className={cn(
-                "cursor-pointer transition-all hover:border-primary/50",
-                type === c.value && "border-primary ring-1 ring-primary"
-              )}
-            >
-              <CardContent className="p-5">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <p className="font-medium">{c.label}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{c.desc}</p>
+        <div className="space-y-4">
+          {creditSummary.total === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center space-y-3">
+                <AlertCircle className="w-10 h-10 text-muted-foreground mx-auto" />
+                <p className="text-muted-foreground">Você precisa adquirir um plano ou consulta avulsa para agendar.</p>
+                <Button variant="outline" onClick={() => window.location.href = "/#programas"}>
+                  Ver Planos
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Online card */}
+              <Card
+                onClick={() => {
+                  if (creditSummary.online + creditSummary.presencial === 0) return;
+                  setConsultType("online");
+                  // Auto-select first available credit
+                  const onlineCredits = credits.filter((c) => c.credit_type === "online");
+                  const presencialCredits = credits.filter((c) => c.credit_type === "presencial");
+                  const firstCredit = onlineCredits[0] || presencialCredits[0];
+                  setSelectedCreditId(firstCredit?.id || null);
+                  setStep(1);
+                }}
+                className={cn(
+                  "cursor-pointer transition-all hover:border-primary/50",
+                  creditSummary.online + creditSummary.presencial === 0 && "opacity-50 cursor-not-allowed"
+                )}
+              >
+                <CardContent className="p-5">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <p className="font-medium">Consulta Online</p>
+                      <p className="text-xs text-muted-foreground mt-1">Telemedicina</p>
+                    </div>
+                    <Badge>{creditSummary.online + creditSummary.presencial} disponíveis</Badge>
                   </div>
-                  <span className="text-sm font-semibold text-primary">{c.price}</span>
+                </CardContent>
+              </Card>
+
+              {/* Presencial card */}
+              <Card
+                onClick={() => {
+                  if (creditSummary.presencial === 0) return;
+                  setConsultType("presencial");
+                  const firstCredit = credits.filter((c) => c.credit_type === "presencial")[0];
+                  setSelectedCreditId(firstCredit?.id || null);
+                  setStep(1);
+                }}
+                className={cn(
+                  "cursor-pointer transition-all hover:border-primary/50",
+                  creditSummary.presencial === 0 && "opacity-50 cursor-not-allowed"
+                )}
+              >
+                <CardContent className="p-5">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <p className="font-medium">Consulta Presencial</p>
+                      <p className="text-xs text-muted-foreground mt-1">Santa Bárbara d'Oeste</p>
+                    </div>
+                    <Badge>{creditSummary.presencial} disponíveis</Badge>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {/* Credit details */}
+          {credits.length > 0 && (
+            <Card>
+              <CardContent className="p-5">
+                <p className="text-sm font-medium mb-3">Detalhes dos seus créditos</p>
+                <div className="space-y-2">
+                  {credits.map((c) => (
+                    <div key={c.id} className="flex justify-between items-center text-sm border-b border-border/50 pb-2 last:border-0">
+                      <div>
+                        <span className="font-medium">{sourceLabels[c.source] || c.source}</span>
+                        <span className="text-muted-foreground ml-2">({c.credit_type})</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-muted-foreground">
+                          {c.total - c.used}/{c.total} restante{c.total - c.used !== 1 ? "s" : ""}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          Expira {format(new Date(c.expires_at), "dd/MM/yyyy")}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
-          ))}
+          )}
         </div>
       )}
 
       {/* Step 1: Date & Time */}
       {step === 1 && (
         <div className="space-y-6">
+          {/* Credit selector if multiple credits available */}
+          {creditsForType.length > 1 && (
+            <Card>
+              <CardContent className="p-5">
+                <p className="text-sm font-medium mb-3">Usar crédito de:</p>
+                <div className="space-y-2">
+                  {creditsForType.map((c) => (
+                    <button
+                      key={c.id}
+                      onClick={() => setSelectedCreditId(c.id)}
+                      className={cn(
+                        "w-full text-left p-3 rounded-lg border text-sm transition-colors",
+                        selectedCreditId === c.id
+                          ? "border-primary bg-primary/5"
+                          : "border-border hover:border-primary/50"
+                      )}
+                    >
+                      <div className="flex justify-between">
+                        <span className="font-medium">
+                          {sourceLabels[c.source] || c.source}
+                          {c.credit_type !== consultType && (
+                            <span className="text-xs text-muted-foreground ml-1">(usando crédito presencial)</span>
+                          )}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {c.total - c.used} restante{c.total - c.used !== 1 ? "s" : ""} · Exp. {format(new Date(c.expires_at), "dd/MM/yy")}
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           <Card>
             <CardContent className="p-6">
               <p className="text-sm font-medium mb-3">Selecione a data</p>
@@ -199,7 +400,7 @@ export default function Agendamento() {
             </CardContent>
           </Card>
 
-          {date && slotsForDate.length > 0 && (
+          {date && fullHourSlots.length > 0 && (
             <Card>
               <CardContent className="p-6 space-y-4">
                 {morningSlots.length > 0 && (
@@ -253,8 +454,8 @@ export default function Agendamento() {
           )}
 
           <div className="flex gap-3">
-            <Button variant="outline" onClick={() => setStep(0)}>Voltar</Button>
-            <Button onClick={() => setStep(2)} disabled={!date || !time}>Continuar</Button>
+            <Button variant="outline" onClick={() => { setStep(0); setConsultType(""); setSelectedCreditId(null); }}>Voltar</Button>
+            <Button onClick={() => setStep(2)} disabled={!date || !time || !selectedCreditId}>Continuar</Button>
           </div>
         </div>
       )}
@@ -268,11 +469,11 @@ export default function Agendamento() {
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <p className="text-muted-foreground">Tipo</p>
-                  <p className="font-medium">{selectedType?.label}</p>
+                  <p className="font-medium">{consultType === "online" ? "Online" : "Presencial"}</p>
                 </div>
                 <div>
-                  <p className="text-muted-foreground">Valor</p>
-                  <p className="font-medium">{selectedType?.price}</p>
+                  <p className="text-muted-foreground">Crédito utilizado</p>
+                  <p className="font-medium">{sourceLabels[selectedCredit?.source || ""] || selectedCredit?.source}</p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Data</p>
@@ -285,6 +486,16 @@ export default function Agendamento() {
                   <p className="font-medium">{time}</p>
                 </div>
               </div>
+
+              {selectedCredit && (
+                <div className="bg-muted/50 rounded-lg p-3 text-sm">
+                  <p className="text-muted-foreground">
+                    Após este agendamento, você terá{" "}
+                    <strong>{selectedCredit.total - selectedCredit.used - 1}</strong> crédito(s) restante(s) neste pacote.
+                  </p>
+                </div>
+              )}
+
               <div>
                 <p className="text-sm text-muted-foreground mb-2">Observações (opcional)</p>
                 <Textarea
@@ -315,12 +526,12 @@ export default function Agendamento() {
             </div>
             <h3 className="font-serif text-2xl font-bold">Consulta Agendada!</h3>
             <p className="text-muted-foreground">
-              Sua consulta <strong>{selectedType?.label}</strong> está marcada para{" "}
+              Sua consulta <strong>{consultType === "online" ? "Online" : "Presencial"}</strong> está marcada para{" "}
               <strong>{date ? format(date, "dd/MM/yyyy") : ""}</strong> às <strong>{time}</strong>.
             </p>
             <p className="text-xs text-muted-foreground">Você receberá uma confirmação por e-mail.</p>
             <Button
-              onClick={() => { setStep(0); setType(""); setDate(undefined); setTime(""); setNotes(""); }}
+              onClick={() => { setStep(0); setConsultType(""); setSelectedCreditId(null); setDate(undefined); setTime(""); setNotes(""); }}
               variant="outline"
               className="mt-4"
             >
