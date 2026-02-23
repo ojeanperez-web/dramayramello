@@ -15,10 +15,9 @@ import { format, startOfWeek, addDays, isSameDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Plus, ChevronLeft, ChevronRight, CalendarCheck } from "lucide-react";
 
-const hours = Array.from({ length: 20 }, (_, i) => {
-  const h = Math.floor(i / 2) + 8;
-  const m = i % 2 === 0 ? "00" : "30";
-  return `${h.toString().padStart(2, "0")}:${m}`;
+const hours = Array.from({ length: 10 }, (_, i) => {
+  const h = i + 8;
+  return `${h.toString().padStart(2, "0")}:00`;
 });
 const weekDays = ["Seg", "Ter", "Qua", "Qui", "Sex"];
 

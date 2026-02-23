@@ -77,8 +77,10 @@ export default function Agendamento() {
         .map((s: any) => s.slot_time.slice(0, 5))
     : [];
 
-  const morningSlots = slotsForDate.filter((s) => parseInt(s) < 12);
-  const afternoonSlots = slotsForDate.filter((s) => parseInt(s) >= 12);
+  // Filter to only show full-hour slots (1h appointments)
+  const fullHourSlots = slotsForDate.filter((s) => s.endsWith(":00"));
+  const morningSlots = fullHourSlots.filter((s) => parseInt(s) < 12);
+  const afternoonSlots = fullHourSlots.filter((s) => parseInt(s) >= 12);
 
   const handleSubmit = async () => {
     if (!patientId || !date || !time || !type) return;
