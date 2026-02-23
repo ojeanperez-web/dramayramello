@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ const riskColors: Record<string, string> = {
 export default function Exames() {
   const [exams, setExams] = useState<any[]>([]);
   const [selected, setSelected] = useState<any>(null);
+  const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ status: "pendente", patient_summary: "", full_interpretation: "", cids: "" });
@@ -44,14 +45,27 @@ export default function Exames() {
     setLoading(false);
   };
 
-  const selectExam = (exam: any) => {
+  const selectExam = async (exam: any) => {
     setSelected(exam);
+    setSignedUrl(null);
     setForm({
       status: exam.status || "pendente",
       patient_summary: exam.patient_summary || "",
       full_interpretation: exam.full_interpretation || "",
       cids: exam.cids?.join(", ") || "",
     });
+
+    // Generate signed URL from storage path
+    if (exam.file_url) {
+      // Extract path from the stored URL (format: userId/timestamp_filename)
+      const match = exam.file_url.match(/\/object\/(?:public|sign)\/exams\/(.+?)(?:\?|$)/);
+      const storagePath = match ? match[1] : null;
+
+      if (storagePath) {
+        const { data } = await supabase.storage.from("exams").createSignedUrl(storagePath, 3600);
+        if (data?.signedUrl) setSignedUrl(data.signedUrl);
+      }
+    }
   };
 
   const prefillFromAI = () => {
@@ -129,10 +143,12 @@ export default function Exames() {
                 <div className="text-center space-y-4">
                   <FileText className="w-16 h-16 text-muted-foreground/30 mx-auto" />
                   <p className="text-sm text-muted-foreground">
-                    {selected.file_url ? (
-                      <a href={selected.file_url} target="_blank" rel="noopener noreferrer" className="text-primary underline">
+                    {signedUrl ? (
+                      <a href={signedUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline">
                         Abrir arquivo: {selected.file_name || "documento"}
                       </a>
+                    ) : selected.file_url ? (
+                      <span className="text-muted-foreground">Carregando arquivo...</span>
                     ) : (
                       "Nenhum arquivo anexado a este exame."
                     )}
