@@ -1,0 +1,2 @@
+ALTER TABLE public.clinical_records DROP CONSTRAINT clinical_records_record_type_check;
+ALTER TABLE public.clinical_records ADD CONSTRAINT clinical_records_record_type_check CHECK (record_type = ANY (ARRAY['consulta'::text, 'exame'::text, 'conduta'::text, 'arteterapia'::text, 'observacao'::text, 'amelia_atendimento'::text]));
