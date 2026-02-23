@@ -164,6 +164,57 @@ export type Database = {
           },
         ]
       }
+      consultation_credits: {
+        Row: {
+          created_at: string
+          credit_type: string
+          expires_at: string
+          id: string
+          patient_id: string
+          payment_id: string | null
+          source: string
+          total: number
+          used: number
+        }
+        Insert: {
+          created_at?: string
+          credit_type: string
+          expires_at: string
+          id?: string
+          patient_id: string
+          payment_id?: string | null
+          source: string
+          total?: number
+          used?: number
+        }
+        Update: {
+          created_at?: string
+          credit_type?: string
+          expires_at?: string
+          id?: string
+          patient_id?: string
+          payment_id?: string | null
+          source?: string
+          total?: number
+          used?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consultation_credits_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultation_credits_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exams: {
         Row: {
           analyzed_at: string | null
