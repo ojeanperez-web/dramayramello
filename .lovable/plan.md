@@ -1,149 +1,87 @@
 
 
-# Formulario de Anamnese Completo para Pacientes
+# Plano: Botao WhatsApp + Analise IA de Exames
 
-## Visao Geral
+## O que sera feito
 
-Quando o paciente acessar o dashboard pela primeira vez, sera redirecionado para um formulario de anamnese completo baseado em Medicina de Familia e Comunidade. Ao finalizar, um resumo e exibido, e uma analise por IA gera pontos de atencao e sugestoes de exames iniciais para a Dra. Mayra.
+Apos o paciente enviar um exame, duas coisas acontecem:
 
----
-
-## Estrutura do Questionario (Multi-step Wizard)
-
-O formulario sera dividido em 8 etapas para nao sobrecarregar o paciente:
-
-**Etapa 1 - Dados Pessoais**
-- Data de nascimento, genero, estado civil, profissao, endereco completo, telefone, CPF
-
-**Etapa 2 - Queixa Principal e Historia da Doenca Atual**
-- "Qual o principal motivo que te trouxe aqui?"
-- Ha quanto tempo sente isso?
-- Ja fez algum tratamento para isso?
-
-**Etapa 3 - Antecedentes Pessoais**
-- Doencas cronicas (diabetes, hipertensao, asma, depressao, etc.) - checkboxes
-- Cirurgias anteriores
-- Internacoes
-- Uso de medicamentos contínuos (nome, dose, frequencia)
-- Alergias (medicamentos, alimentos, outros)
-
-**Etapa 4 - Antecedentes Familiares**
-- Historico familiar: diabetes, hipertensao, cancer, doencas cardiacas, AVC, doencas mentais, etc. (checkboxes com campo de parentesco)
-
-**Etapa 5 - Habitos de Vida**
-- Tabagismo (sim/nao, frequencia)
-- Etilismo (sim/nao, frequencia)
-- Atividade fisica (tipo, frequencia)
-- Alimentacao (descricao geral)
-- Qualidade do sono (horas, dificuldades)
-- Uso de substancias ilicitas
-
-**Etapa 6 - Saude da Mulher / Saude do Homem**
-- Condicional por genero
-- Mulher: menarca, ciclo menstrual, gestacoes, metodo contraceptivo, ultimo preventivo, ultima mamografia
-- Homem: PSA, queixas urinarias
-
-**Etapa 7 - Saude Mental e Social**
-- Como avalia sua saude mental (escala 1-5)
-- Sentiu-se triste ou desanimado nas ultimas semanas?
-- Perdeu interesse em atividades que gostava?
-- Rede de apoio (familia, amigos)
-- Situacao de moradia e renda
-
-**Etapa 8 - Revisao de Sistemas**
-- Sintomas por sistema (cardiovascular, respiratorio, gastrointestinal, musculoesqueletico, neurologico, etc.) - checkboxes rapidos
+1. **Botao "Avisar a Dra. Mayra"** - abre o WhatsApp com uma mensagem pre-formatada informando que um novo exame foi enviado
+2. **Analise automatica pela Amelia (IA)** - a IA faz uma pre-analise do exame (baseada no nome do exame + contexto do paciente) e salva pontos de atencao e sugestoes de conduta, visiveis no painel da Dra.
 
 ---
 
-## Banco de Dados
+## Etapas
 
-### Nova tabela: `anamnesis`
-| Coluna | Tipo | Descricao |
-|--------|------|-----------|
-| id | uuid PK | |
-| patient_id | uuid FK -> patients | |
-| responses | jsonb | Todas as respostas do formulario |
-| ai_summary | text | Resumo gerado por IA |
-| ai_attention_points | jsonb | Pontos de atencao identificados |
-| ai_suggested_exams | jsonb | Sugestoes de exames |
-| completed_at | timestamptz | Quando o paciente finalizou |
-| created_at | timestamptz | |
+### 1. Migracoes no banco de dados
 
-**RLS:**
-- Pacientes podem inserir e visualizar apenas a propria anamnese
-- Admins podem visualizar todas
+Adicionar 3 novas colunas na tabela `exams`:
 
-### Atualizacao na tabela `patients`
-- Adicionar coluna `anamnesis_completed` (boolean, default false) para controle rapido
+- `ai_pre_analysis` (text) - resumo da pre-analise da IA
+- `ai_attention_points` (jsonb) - pontos de atencao identificados
+- `ai_suggested_conduct` (jsonb) - sugestoes de conduta
+
+### 2. Nova Edge Function: `analyze-exam`
+
+Uma funcao backend que recebe o `exam_id`, busca os dados do exame e do paciente (historico, anamnese, comorbidades), e envia para a IA (Gemini) gerar:
+
+- Pre-analise textual
+- Pontos de atencao com nivel de risco (alto/medio/baixo)
+- Sugestoes de conduta clinica
+
+Usa tool calling para retornar dados estruturados, similar ao `analyze-anamnesis` ja existente.
+
+### 3. Frontend do Paciente (`src/pages/paciente/Exames.tsx`)
+
+Apos o upload bem-sucedido:
+
+- Chamar a edge function `analyze-exam` em background para cada exame enviado
+- Exibir um **toast de sucesso** com um botao "Avisar a Dra. Mayra" que abre o WhatsApp (`https://wa.me/5519999959730?text=...`) com a mensagem:
+  > "Ola Dra., [nome do paciente] por aqui. Acabei de subir um novo exame na plataforma. Qualquer coisa estou por aqui."
+- O nome do paciente sera buscado da tabela `patients`
+
+### 4. Frontend Admin (`src/pages/admin/Exames.tsx`)
+
+Quando a Dra. selecionar um exame que ja possui pre-analise da IA:
+
+- Exibir uma secao "Pre-analise Amelia" no painel de analise com:
+  - Resumo da IA
+  - Pontos de atencao com badges coloridas por nivel de risco
+  - Sugestoes de conduta
+- Os campos de interpretacao podem ser pre-preenchidos com a analise da IA para que a Dra. revise e ajuste
 
 ---
 
-## Fluxo do Paciente
+## Detalhes tecnicos
+
+### Edge Function `analyze-exam`
 
 ```text
-Login -> Dashboard
-           |
-           v
-  anamnesis_completed?
-     /          \
-   Sim          Nao
-    |             |
-Dashboard     Formulario de Anamnese (8 etapas)
- normal              |
-                  Resumo das respostas
-                      |
-                  Envia para IA (edge function)
-                      |
-                  Exibe resumo + pontos de atencao
-                      |
-                  Salva tudo no banco
-                      |
-                  Redireciona ao Dashboard
+Entrada: { exam_id }
+Processo:
+  1. Busca exame (nome, arquivo)
+  2. Busca paciente (nome, idade, genero, comorbidades, alergias)
+  3. Busca anamnese mais recente (se existir)
+  4. Envia para Gemini com prompt clinico
+  5. Salva resultado nas colunas ai_* do exame
+Saida: { pre_analysis, attention_points, suggested_conduct }
 ```
 
----
+### Fluxo do usuario
 
-## Edge Function: `analyze-anamnesis`
+```text
+Paciente faz upload
+    |
+    +--> Exame salvo no banco (status: pendente)
+    |
+    +--> Edge function analyze-exam chamada em background
+    |
+    +--> Toast com botao WhatsApp aparece
+    |
+    +--> Dra. abre exame no admin e ve pre-analise da IA
+```
 
-- Recebe as respostas completas da anamnese
-- Usa Lovable AI (Gemini) com prompt especializado em MFC
-- Retorna:
-  - **Resumo clinico** estruturado
-  - **Pontos de atencao** (ex: risco cardiovascular, rastreio de depressao)
-  - **Sugestoes de exames iniciais** com justificativa
+### Configuracao necessaria
 
----
-
-## Visao da Dra. Mayra (Admin)
-
-Na pagina de detalhes do paciente (`/admin/pacientes/:id`):
-- Nova aba/secao "Anamnese" mostrando:
-  - Respostas completas do paciente
-  - Resumo gerado por IA
-  - Pontos de atencao destacados
-  - Sugestoes de exames
-
----
-
-## Arquivos a Criar/Modificar
-
-| Arquivo | Acao |
-|---------|------|
-| `src/pages/paciente/Anamnese.tsx` | Novo - Wizard de 8 etapas com formulario completo |
-| `src/pages/paciente/Dashboard.tsx` | Modificar - Verificar `anamnesis_completed` e redirecionar |
-| `src/pages/admin/PacienteDetalhe.tsx` | Modificar - Adicionar secao de anamnese |
-| `src/App.tsx` | Modificar - Adicionar rota `/paciente/anamnese` |
-| `supabase/functions/analyze-anamnesis/index.ts` | Novo - Edge function com IA |
-| Migration SQL | Nova tabela `anamnesis` + coluna em `patients` |
-
----
-
-## Secao Tecnica
-
-- O formulario usara `react-hook-form` + `zod` para validacao
-- Cada etapa tera validacao individual antes de avancar
-- Progress bar indicando etapa atual
-- Animacoes com `framer-motion` entre etapas
-- A edge function usara o modelo `google/gemini-3-flash-preview` com prompt em portugues especializado em Medicina de Familia
-- O resumo final sera renderizado com cards visuais para pontos de atencao (verde/amarelo/vermelho) e sugestoes de exames
-
+- Adicionar `[functions.analyze-exam]` com `verify_jwt = false` no config.toml
+- Nenhuma nova secret necessaria (usa LOVABLE_API_KEY ja configurada)
