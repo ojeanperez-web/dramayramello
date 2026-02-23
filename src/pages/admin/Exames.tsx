@@ -59,7 +59,7 @@ export default function Exames() {
     if (exam.file_url) {
       // Extract path from the stored URL (format: userId/timestamp_filename)
       const match = exam.file_url.match(/\/object\/(?:public|sign)\/exams\/(.+?)(?:\?|$)/);
-      const storagePath = match ? match[1] : null;
+      const storagePath = match ? decodeURIComponent(match[1]) : null;
 
       if (storagePath) {
         const { data } = await supabase.storage.from("exams").createSignedUrl(storagePath, 3600);
