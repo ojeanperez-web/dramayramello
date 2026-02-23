@@ -83,7 +83,11 @@ export default function PacienteExames() {
 
 
   const handleUpload = async (files: FileList | null) => {
-    if (!files || !patientId || !user) return;
+    if (!files || !user) return;
+    if (!patientId) {
+      toast({ title: "Erro", description: "Seu perfil de paciente não foi encontrado. Entre em contato com a clínica.", variant: "destructive" });
+      return;
+    }
     setUploading(true);
 
     const uploadedExamIds: string[] = [];
