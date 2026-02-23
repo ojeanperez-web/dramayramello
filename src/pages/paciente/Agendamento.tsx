@@ -110,10 +110,16 @@ export default function Agendamento() {
     return { online: onlineAvail, presencial: presencialAvail, total: onlineAvail + presencialAvail };
   }, [credits]);
 
-  // Get available credits for the selected type (presencial can be used as online)
+  // Get available credits for the selected type (presencial can be downgraded to online)
   const creditsForType = useMemo(() => {
     if (!consultType) return [];
-    return credits.filter((c) => c.credit_type === consultType);
+    if (consultType === "online") {
+      return [
+        ...credits.filter((c) => c.credit_type === "online"),
+        ...credits.filter((c) => c.credit_type === "presencial"),
+      ];
+    }
+    return credits.filter((c) => c.credit_type === "presencial");
   }, [credits, consultType]);
 
   const slotsForDate = date
@@ -251,21 +257,19 @@ export default function Agendamento() {
             </Card>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Online card */}
               <Card
                 onClick={() => {
-                  if (creditSummary.online === 0) return;
+                  if (creditSummary.online + creditSummary.presencial === 0) return;
                   setConsultType("online");
-                  // Auto-select first available credit
                   const onlineCredits = credits.filter((c) => c.credit_type === "online");
-                  const firstCredit = onlineCredits[0];
-                  setSelectedCreditId(firstCredit?.id || null);
+                  const presencialCredits = credits.filter((c) => c.credit_type === "presencial");
+                  const firstCredit = onlineCredits[0] || presencialCredits[0];
                   setSelectedCreditId(firstCredit?.id || null);
                   setStep(1);
                 }}
                 className={cn(
                   "cursor-pointer transition-all hover:border-primary/50",
-                  creditSummary.online === 0 && "opacity-50 cursor-not-allowed"
+                  creditSummary.online + creditSummary.presencial === 0 && "opacity-50 cursor-not-allowed"
                 )}
               >
                 <CardContent className="p-5">
@@ -274,7 +278,17 @@ export default function Agendamento() {
                       <p className="font-medium">Consulta Online</p>
                       <p className="text-xs text-muted-foreground mt-1">Telemedicina</p>
                     </div>
-                    <Badge>{creditSummary.online} disponíveis</Badge>
+                    <div className="text-right">
+                      <Badge>{creditSummary.online + creditSummary.presencial} disponíveis</Badge>
+                      {creditSummary.presencial > 0 && creditSummary.online === 0 && (
+                        <p className="text-[10px] text-amber-500 mt-1">usando crédito presencial</p>
+                      )}
+                      {creditSummary.presencial > 0 && creditSummary.online > 0 && (
+                        <p className="text-[10px] text-muted-foreground mt-1">
+                          {creditSummary.online} online + {creditSummary.presencial} presencial
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -359,7 +373,7 @@ export default function Agendamento() {
                         <span className="font-medium">
                           {sourceLabels[c.source] || c.source}
                           {c.credit_type !== consultType && (
-                            <span className="text-xs text-muted-foreground ml-1">(usando crédito presencial)</span>
+                            <span className="text-xs text-amber-500 ml-2">⚡ usando crédito presencial como online</span>
                           )}
                         </span>
                         <span className="text-muted-foreground">
@@ -466,7 +480,12 @@ export default function Agendamento() {
                 </div>
                 <div>
                   <p className="text-muted-foreground">Crédito utilizado</p>
-                  <p className="font-medium">{sourceLabels[selectedCredit?.source || ""] || selectedCredit?.source}</p>
+                  <p className="font-medium">
+                    {sourceLabels[selectedCredit?.source || ""] || selectedCredit?.source}
+                    {selectedCredit && selectedCredit.credit_type !== consultType && (
+                      <span className="text-xs text-amber-500 ml-2">⚡ presencial → online</span>
+                    )}
+                  </p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Data</p>
