@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import { Upload, FileText, AlertCircle, CheckCircle2, Clock, AlertTriangle, MessageCircle } from "lucide-react";
 import { format } from "date-fns";
@@ -78,12 +79,8 @@ export default function PacienteExames() {
     }
   };
 
-  const openWhatsApp = () => {
-    const msg = encodeURIComponent(
-      `Olá Dra., ${patientName} por aqui. Acabei de subir um novo exame na plataforma. Qualquer coisa estou por aqui.`
-    );
-    window.open(`https://wa.me/5519999959730?text=${msg}`, "_blank");
-  };
+
+
 
   const handleUpload = async (files: FileList | null) => {
     if (!files || !patientId || !user) return;
@@ -117,20 +114,21 @@ export default function PacienteExames() {
     // Trigger AI analysis in background for each exam
     uploadedExamIds.forEach((id) => triggerAIAnalysis(id));
 
+    const whatsappMsg = encodeURIComponent(
+      `Olá Dra., ${patientName} por aqui. Acabei de subir um novo exame na plataforma. Qualquer coisa estou por aqui.`
+    );
+    const whatsappUrl = `https://wa.me/5519999959730?text=${whatsappMsg}`;
+
     toast({
       title: "Exames enviados com sucesso!",
       description: "A Amélia está analisando seus exames.",
       action: (
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5 border-green-500/30 text-green-500 hover:bg-green-500/10"
-          onClick={openWhatsApp}
-        >
-          <MessageCircle className="w-4 h-4" />
-          Avisar a Dra. Mayra
-        </Button>
+        <ToastAction altText="Avisar a Dra. Mayra" onClick={() => window.open(whatsappUrl, "_blank")}>
+          <MessageCircle className="w-4 h-4 mr-1" />
+          Avisar Dra.
+        </ToastAction>
       ),
+      duration: 15000,
     });
 
     fetchExams(patientId);
