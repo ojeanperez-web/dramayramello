@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 const objections = [
   {
     question: "Já tenho um médico. Por que precisaria de outro?",
-    answer: "A Medicina de Família não substitui especialistas — ela integra e coordena todos os seus cuidados, garantindo que nada fique perdido entre consultas.",
+    answer: "A Medicina de Família não substitui especialistas, ela integra e coordena todos os seus cuidados, garantindo que nada fique perdido entre consultas.",
   },
   {
     question: "Consulta online funciona de verdade?",
