@@ -6,16 +6,20 @@ const objections = [
     answer: "A Medicina de Família não substitui especialistas — ela integra e coordena todos os seus cuidados, garantindo que nada fique perdido entre consultas.",
   },
   {
-    question: "Programa trimestral não é caro demais?",
-    answer: "Prevenir é sempre mais barato que tratar. O acompanhamento contínuo evita emergências, exames desnecessários e tratamentos tardios.",
-  },
-  {
     question: "Consulta online funciona de verdade?",
     answer: "Para acompanhamento, retornos e orientações, a telemedicina é extremamente eficaz. Consultas presenciais são mantidas quando necessário.",
   },
   {
     question: "Como funciona a arteterapia na medicina?",
     answer: "A arteterapia é uma ferramenta terapêutica reconhecida que ajuda no autoconhecimento, manejo do estresse e tratamento de questões emocionais.",
+  },
+  {
+    question: "Como são feitas as receitas e pedidos de exames em uma consulta online?",
+    answer: "As receitas e pedidos de exames são emitidos digitalmente com assinatura eletrônica válida, enviados diretamente para o seu e-mail ou WhatsApp, podendo ser utilizados em qualquer farmácia ou laboratório.",
+  },
+  {
+    question: "Faço uso de uma medicação controlada. Terei que agendar uma consulta todas as vezes que precisar de uma receita?",
+    answer: "Não necessariamente. No acompanhamento contínuo, as renovações de receitas controladas podem ser feitas de forma programada, sem a necessidade de uma consulta a cada renovação, desde que o quadro clínico esteja estável.",
   },
 ];
 
