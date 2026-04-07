@@ -26,8 +26,8 @@ export function Hero() {
               Medicina de Família e Comunidade
             </span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight mb-6">
-              Medicina que cuida de{" "}
-              <span className="text-primary italic">toda a sua vida</span>
+              Medicina que cuide de você{" "}
+              <span className="text-primary italic">ao longo de toda sua vida</span>
             </h1>
             <p className="text-lg text-muted-foreground max-w-lg mb-8 font-sans">
               Acompanhamento médico contínuo e personalizado para você e sua família,
