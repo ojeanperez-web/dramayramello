@@ -4,7 +4,7 @@ import draMayra from "@/assets/dra-mayra-2.jpeg";
 
 const timeline = [
   { year: "2010", text: "Graduação em Medicina - Universidade do Vale do Sapucaí" },
-  { year: "2011", text: "Pós-graduação em Dermatologia - \nCentro de Ensino Superior de Valença\n" },
+  { year: "2013", text: "Pós-graduação em Dermatologia - \nCentro de Ensino Superior de Valença\n" },
   { year: "2013", text: "Residência em Medicina de Família e Comunidade" },
   { year: "2025", text: "Pós-graduação em Arteterapia (em curso)" },
 ];
