@@ -21,7 +21,7 @@ const plans = [
     period: "/ ano",
     badge: false,
     description:
-      "Para quem busca acompanhamento contínuo com consultas regulares e suporte digital.",
+      "Para quem busca um acompanhamento básico e orientações",
     features: [
       { title: "2 consultas online por ano", desc: "Acompanhamento médico à distância." },
       { title: "Acesso à plataforma digital", desc: "Seus exames e histórico online." },
@@ -38,7 +38,7 @@ const plans = [
     period: "/ ano",
     badge: true,
     description:
-      "O plano mais procurado. Cuidado ampliado com suporte estendido.",
+      "O plano mais procurado. Cuidado ampliado combinando as consultas presenciais e online\n",
     features: [
       { title: "2 consultas online por ano", desc: "Acompanhamento médico à distância." },
       { title: "2 consultas presenciais por ano", desc: "Atendimento presencial dedicado." },
@@ -56,7 +56,7 @@ const plans = [
     period: "/ ano",
     badge: false,
     description:
-      "Cuidado completo e personalizado para quem quer o melhor acompanhamento possível.",
+      "Total e personalizado para quem quer um acompanhamento mais próximo e regular. Ideal para pessoas com várias comorbidades ou com tratamentos que requerem ajustes recorrentes\n",
     features: [
       { title: "3 consultas online por ano", desc: "Máxima frequência à distância." },
       { title: "3 consultas presenciais por ano", desc: "Atendimento presencial completo." },
@@ -156,7 +156,7 @@ export function Programs() {
                       </Badge>
                     )}
                   </CardTitle>
-                  <CardDescription className="text-sm">
+                  <CardDescription className="text-xs">
                     {plan.description}
                   </CardDescription>
                 </CardHeader>
@@ -226,7 +226,7 @@ export function Programs() {
               <Card className="w-full rounded-2xl h-full flex flex-col">
                 <CardHeader>
                   <CardTitle className="font-serif">{item.name}</CardTitle>
-                  <CardDescription className="text-sm">
+                  <CardDescription className="text-xs">
                     {item.description}
                   </CardDescription>
                   {"location" in item && item.location && (
@@ -265,7 +265,7 @@ export function Programs() {
             <CardContent className="p-8 flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="text-center md:text-left">
                 <CardTitle className="font-serif text-2xl mb-2">Família Integral</CardTitle>
-                <CardDescription className="text-sm max-w-md">
+                <CardDescription className="text-xs max-w-md">
                   Programa especial para famílias. Condições diferenciadas para 2 ou mais membros da mesma família.
                 </CardDescription>
               </div>
