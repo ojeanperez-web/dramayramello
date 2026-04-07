@@ -14,7 +14,7 @@ export function Manifesto() {
           <span className="text-6xl font-serif text-primary/30 leading-none">"</span>
           <p className="text-2xl md:text-3xl font-serif italic text-foreground leading-relaxed -mt-6">
             Cuidar é uma arte. E como toda arte, exige presença, escuta, sensibilidade
-            e a coragem de olhar para o ser humano como um todo — corpo, mente, história e afetos.
+            e a coragem de olhar para o ser humano como um todo, corpo, mente, história e afetos.
           </p>
           <footer className="mt-8">
             <p className="text-sm font-medium text-primary">Dra. Mayra Mello</p>
