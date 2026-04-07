@@ -3,9 +3,9 @@ import { Button } from "@/components/ui/button";
 import draMayra from "@/assets/dra-mayra-1.jpeg";
 
 const metrics = [
-  { value: "15+", label: "anos de experiência" },
-  { value: "3", label: "formações especializadas" },
-  { value: "∞", label: "cuidado dedicado" },
+  { value: "15+", label: "anos de experiência em saúde pública" },
+  { value: "UNICAMP", label: "Título de Especialista pela Associação Brasileira de Medicina de Família e Comunidade" },
+  { value: "RQE", label: "55908" },
 ];
 
 export function Hero() {
@@ -43,10 +43,10 @@ export function Hero() {
             </div>
 
             {/* Metrics */}
-            <div className="flex gap-8 mt-12 pt-8 border-t border-border">
+            <div className="flex gap-8 mt-12 pt-8 border-t border-border py-[33px] my-[46px]">
               {metrics.map((m) => (
                 <div key={m.label}>
-                  <p className="text-3xl font-serif font-bold text-primary">{m.value}</p>
+                  <p className="font-serif font-bold text-primary text-xl">{m.value}</p>
                   <p className="text-sm text-muted-foreground">{m.label}</p>
                 </div>
               ))}
