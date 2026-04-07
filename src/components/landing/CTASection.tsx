@@ -26,6 +26,7 @@ export function CTASection() {
           <Button
             size="lg"
             className="rounded-full px-10 text-base bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+            onClick={() => document.getElementById('programas')?.scrollIntoView({ behavior: 'smooth' })}
           >
             Agendar minha consulta
           </Button>

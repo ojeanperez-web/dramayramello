@@ -34,10 +34,10 @@ export function Hero() {
               com foco em prevenção e qualidade de vida.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button size="lg" className="rounded-full px-8 text-base">
+              <Button size="lg" className="rounded-full px-8 text-base" onClick={() => document.getElementById('programas')?.scrollIntoView({ behavior: 'smooth' })}>
                 Agendar consulta
               </Button>
-              <Button variant="outline" size="lg" className="rounded-full px-8 text-base">
+              <Button variant="outline" size="lg" className="rounded-full px-8 text-base" onClick={() => document.getElementById('programas')?.scrollIntoView({ behavior: 'smooth' })}>
                 Conhecer programas
               </Button>
             </div>
