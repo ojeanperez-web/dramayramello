@@ -48,11 +48,10 @@ export function Profile() {
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mt-2 mb-6">
               Dra. Mayra Mello
             </h2>
-            <p className="text-muted-foreground leading-relaxed mb-8">
-              Médica de Família e Comunidade apaixonada pelo cuidado integral. Acredito que
-              a medicina mais potente é aquela que conhece sua história, respeita seu tempo e
-              caminha ao seu lado. Com mais de 15 anos de experiência, combino ciência,
-              escuta ativa e arteterapia para promover saúde de verdade.
+            <p className="text-muted-foreground leading-relaxed mb-8 whitespace-pre-line">
+              Sou uma Médica de Família apaixonada pelo cuidado integral.{"\n\n"}
+              Acredito que a medicina mais efetiva é aquela que conhece sua história, respeita seu tempo e caminha ao seu lado. Na prática combino a medicina baseada em evidências, a escuta ativa e algumas práticas integrativas para a maior efetividade do tratamento.{"\n\n"}
+              Sou apaixonada por arte e trabalhos manuais e atualmente curso pós graduação em arteterapia.
             </p>
 
             {/* Timeline */}
