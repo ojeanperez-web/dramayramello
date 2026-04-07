@@ -30,7 +30,7 @@ export function Profile() {
               <img
                 src={draMayra}
                 alt="Dra. Mayra Mello - Perfil profissional"
-                className="w-full h-[500px] object-cover object-top"
+                className="w-full h-[500px] object-cover object-[center_15%]"
               />
             </div>
           </motion.div>
