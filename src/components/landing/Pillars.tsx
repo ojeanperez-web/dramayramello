@@ -40,8 +40,8 @@ export function Pillars() {
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mt-2">
             O que é Medicina de Família?
           </h2>
-          <p className="text-muted-foreground mt-4 max-w-2xl mx-auto">
-            Uma especialidade centrada na pessoa, no cuidado integral e na relação médico-paciente duradoura.
+          <p className="text-muted-foreground mt-4 max-w-2xl mx-auto whitespace-pre-line">
+            {`É a especialidade voltada para o cuidado das pessoas em todas as fases da vida, do nascimento à velhice. Ela acompanha a pessoa dentro do seu contexto familiar e da sua comunidade, conhecendo sua história e modo de viver.\n\nDiferente de outras especialidades que focam em um órgão ou fase de vida, o médico de família olha para a pessoa como um TODO, corpo, mente, vínculos e ambiente. \n\n\nO médico de família é o guardião da saúde ao longo da vida, alguém que escuta, acolhe e caminha junto, ajudando a pessoa a viver com mais sentido e bem estar.`}
           </p>
         </motion.div>
 
