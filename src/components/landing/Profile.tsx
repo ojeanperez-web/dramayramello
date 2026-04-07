@@ -4,7 +4,7 @@ import draMayra from "@/assets/dra-mayra-2.jpeg";
 
 const timeline = [
   { year: "2010", text: "Graduação em Medicina - Universidade do Vale do Sapucaí" },
-  { year: "2011", text: "Pós-graduação em Dermatologia" },
+  { year: "2011", text: "Pós-graduação em Dermatologia - \nCentro de Ensino Superior de Valença\n" },
   { year: "2013", text: "Residência em Medicina de Família e Comunidade" },
   { year: "2025", text: "Pós-graduação em Arteterapia (em curso)" },
 ];
@@ -60,7 +60,7 @@ export function Profile() {
                 <div key={t.year} className="flex items-center gap-4">
                   <span className="text-sm font-bold text-primary font-serif w-12">{t.year}</span>
                   <div className="w-2 h-2 rounded-full bg-primary/40" />
-                  <span className="text-sm text-foreground">{t.text}</span>
+                  <span className="text-sm text-foreground whitespace-pre-line">{t.text}</span>
                 </div>
               ))}
             </div>
