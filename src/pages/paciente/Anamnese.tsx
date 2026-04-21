@@ -24,21 +24,12 @@ const stepTitles = [
   "Saúde Mental", "Revisão de Sistemas",
 ];
 
-interface AIResult {
-  summary: string;
-  attention_points: { level: string; text: string }[];
-  suggested_exams: { name: string; reason: string }[];
-}
-
 export default function Anamnese() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [analyzing, setAnalyzing] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
-  const [aiResult, setAiResult] = useState<AIResult | null>(null);
-  const [patientId, setPatientId] = useState<string | null>(null);
   const [readOnly, setReadOnly] = useState<null | { responses: any; ai_summary: string | null; ai_attention_points: any; ai_suggested_exams: any }>(null);
   const [checkingStatus, setCheckingStatus] = useState(true);
 
@@ -118,8 +109,6 @@ export default function Anamnese() {
         setSaving(false);
         return;
       }
-
-      setPatientId(patient.id);
 
       const { error: insertError } = await supabase.from("anamnesis").insert({
         patient_id: patient.id,
