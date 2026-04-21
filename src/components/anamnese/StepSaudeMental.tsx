@@ -83,20 +83,6 @@ export default function StepSaudeMental({ data, onChange }: Props) {
         </Select>
       </div>
 
-      <div className="space-y-2">
-        <Label>Renda familiar aproximada</Label>
-        <Select value={data.renda || ""} onValueChange={(v) => update("renda", v)}>
-          <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ate1">Até 1 salário mínimo</SelectItem>
-            <SelectItem value="1a3">1 a 3 salários mínimos</SelectItem>
-            <SelectItem value="3a5">3 a 5 salários mínimos</SelectItem>
-            <SelectItem value="5a10">5 a 10 salários mínimos</SelectItem>
-            <SelectItem value="mais10">Acima de 10 salários mínimos</SelectItem>
-            <SelectItem value="prefiro_nao_responder">Prefiro não responder</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
     </div>
   );
 }
