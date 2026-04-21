@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Loader2, AlertTriangle, Stethoscope, TestTube } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import StepDadosPessoais from "@/components/anamnese/StepDadosPessoais";
 import StepQueixaPrincipal from "@/components/anamnese/StepQueixaPrincipal";
 import StepAntecedentesPessoais from "@/components/anamnese/StepAntecedentesPessoais";
@@ -16,7 +16,6 @@ import StepHabitosVida from "@/components/anamnese/StepHabitosVida";
 import StepSaudeGenero from "@/components/anamnese/StepSaudeGenero";
 import StepSaudeMental from "@/components/anamnese/StepSaudeMental";
 import StepRevisaoSistemas from "@/components/anamnese/StepRevisaoSistemas";
-import { Badge } from "@/components/ui/badge";
 import AnamneseReadOnly from "@/components/anamnese/AnamneseReadOnly";
 
 const stepTitles = [
