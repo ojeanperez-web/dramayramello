@@ -48,7 +48,7 @@ const fieldLabels: Record<string, string> = {
   tristeza: "Tristeza/Desânimo",
   perda_interesse: "Perda de Interesse",
   rede_apoio: "Rede de Apoio",
-  moradia_renda: "Moradia e Renda",
+  moradia_renda: "Moradia",
 };
 
 function formatValue(val: any): string {
