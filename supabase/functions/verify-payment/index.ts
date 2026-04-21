@@ -67,6 +67,13 @@ serve(async (req) => {
     const priceId = lineItems.data[0]?.price?.id || null;
     const customerEmail = session.customer_details?.email || null;
 
+    // Coupon / discount info
+    let couponCode: string | null = null;
+    let discountAmount = 0;
+    if (session.total_details?.amount_discount) {
+      discountAmount = session.total_details.amount_discount;
+    }
+
     // Insert payment record (upsert to avoid duplicates)
     await supabaseAdmin.from("payments").upsert({
       stripe_session_id: sessionId,
@@ -76,7 +83,76 @@ serve(async (req) => {
       amount_total: session.amount_total || 0,
       currency: session.currency || "brl",
       status: "paid",
+      coupon_code: couponCode,
+      discount_amount: discountAmount,
     }, { onConflict: "stripe_session_id" });
+
+    // Link to patient and create consultation credits (fallback in case webhook didn't fire,
+    // e.g. for 100%-off coupons or when webhook is misconfigured)
+    if (customerEmail) {
+      const { data: patient } = await supabaseAdmin
+        .from("patients")
+        .select("id, user_id")
+        .eq("email", customerEmail)
+        .maybeSingle();
+
+      if (patient) {
+        await supabaseAdmin
+          .from("payments")
+          .update({ patient_id: patient.id, user_id: patient.user_id })
+          .eq("stripe_session_id", sessionId);
+
+        const { data: paymentRecord } = await supabaseAdmin
+          .from("payments")
+          .select("id")
+          .eq("stripe_session_id", sessionId)
+          .maybeSingle();
+
+        const paymentDbId = paymentRecord?.id || null;
+
+        const creditMap: Record<string, { credits: Array<{ type: string; total: number }>; expiryMonths: number; source: string }> = {
+          "price_1T3jOm44m5fEdcfkynBXFbrK": { credits: [{ type: "online", total: 2 }], expiryMonths: 12, source: "essencial" },
+          "price_1T3j6D44m5fEdcfkdG5yPBbX": { credits: [{ type: "online", total: 2 }, { type: "presencial", total: 2 }], expiryMonths: 12, source: "completo" },
+          "price_1T3j8V44m5fEdcfk6geqNzim": { credits: [{ type: "online", total: 3 }, { type: "presencial", total: 3 }], expiryMonths: 12, source: "cuidado_total" },
+          "price_1T3jYl44m5fEdcfk5WNkPgA4": { credits: [{ type: "online", total: 1 }], expiryMonths: 3, source: "avulsa_online" },
+          "price_1T3jZk44m5fEdcfk3D7Njs4i": { credits: [{ type: "presencial", total: 1 }], expiryMonths: 3, source: "avulsa_presencial" },
+        };
+
+        const mapping = priceId ? creditMap[priceId] : null;
+        if (mapping && paymentDbId) {
+          // Idempotency: only create if no credits exist yet for this payment
+          const { data: existing } = await supabaseAdmin
+            .from("consultation_credits")
+            .select("id")
+            .eq("payment_id", paymentDbId)
+            .limit(1);
+
+          if (!existing || existing.length === 0) {
+            const expiresAt = new Date();
+            expiresAt.setMonth(expiresAt.getMonth() + mapping.expiryMonths);
+
+            for (const credit of mapping.credits) {
+              const { error: creditError } = await supabaseAdmin
+                .from("consultation_credits")
+                .insert({
+                  patient_id: patient.id,
+                  credit_type: credit.type,
+                  total: credit.total,
+                  used: 0,
+                  source: mapping.source,
+                  payment_id: paymentDbId,
+                  expires_at: expiresAt.toISOString(),
+                });
+              if (creditError) {
+                console.error(`[VERIFY-PAYMENT] Credit insert error: ${creditError.message}`);
+              } else {
+                console.log(`[VERIFY-PAYMENT] Created ${credit.total} ${credit.type} credits for patient ${patient.id}`);
+              }
+            }
+          }
+        }
+      }
+    }
 
     return new Response(JSON.stringify({
       verified: true,
