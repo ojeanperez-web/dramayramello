@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Loader2, AlertTriangle, Stethoscope, TestTube } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import StepDadosPessoais from "@/components/anamnese/StepDadosPessoais";
 import StepQueixaPrincipal from "@/components/anamnese/StepQueixaPrincipal";
 import StepAntecedentesPessoais from "@/components/anamnese/StepAntecedentesPessoais";
@@ -16,7 +16,6 @@ import StepHabitosVida from "@/components/anamnese/StepHabitosVida";
 import StepSaudeGenero from "@/components/anamnese/StepSaudeGenero";
 import StepSaudeMental from "@/components/anamnese/StepSaudeMental";
 import StepRevisaoSistemas from "@/components/anamnese/StepRevisaoSistemas";
-import { Badge } from "@/components/ui/badge";
 import AnamneseReadOnly from "@/components/anamnese/AnamneseReadOnly";
 
 const stepTitles = [
@@ -25,21 +24,12 @@ const stepTitles = [
   "Saúde Mental", "Revisão de Sistemas",
 ];
 
-interface AIResult {
-  summary: string;
-  attention_points: { level: string; text: string }[];
-  suggested_exams: { name: string; reason: string }[];
-}
-
 export default function Anamnese() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [analyzing, setAnalyzing] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
-  const [aiResult, setAiResult] = useState<AIResult | null>(null);
-  const [patientId, setPatientId] = useState<string | null>(null);
   const [readOnly, setReadOnly] = useState<null | { responses: any; ai_summary: string | null; ai_attention_points: any; ai_suggested_exams: any }>(null);
   const [checkingStatus, setCheckingStatus] = useState(true);
 
@@ -120,8 +110,6 @@ export default function Anamnese() {
         return;
       }
 
-      setPatientId(patient.id);
-
       const { error: insertError } = await supabase.from("anamnesis").insert({
         patient_id: patient.id,
         responses: formData,
@@ -151,16 +139,13 @@ export default function Anamnese() {
       setSaving(false);
       setShowSummary(true);
 
-      setAnalyzing(true);
+      // Generate AI analysis silently in the background — visible only to the doctor
       try {
-        const { data: fnData, error: fnError } = await supabase.functions.invoke("analyze-anamnesis", {
+        const { data: fnData } = await supabase.functions.invoke("analyze-anamnesis", {
           body: { responses: formData, patient_id: patient.id },
         });
 
-        if (fnError) throw fnError;
-
         if (fnData?.summary) {
-          setAiResult(fnData);
           await supabase.from("anamnesis")
             .update({
               ai_summary: fnData.summary,
@@ -172,7 +157,6 @@ export default function Anamnese() {
       } catch (aiErr) {
         console.error("AI analysis error:", aiErr);
       }
-      setAnalyzing(false);
 
     } catch (err: any) {
       console.error(err);
@@ -202,76 +186,10 @@ export default function Anamnese() {
             <Check className="w-8 h-8 text-secondary" />
           </div>
           <h1 className="text-2xl font-serif font-bold">Anamnese Concluída!</h1>
-          <p className="text-muted-foreground">Suas informações foram registradas com sucesso.</p>
+          <p className="text-muted-foreground">
+            Suas informações foram registradas com sucesso e enviadas para a Dra. Mayra.
+          </p>
         </div>
-
-        {analyzing && (
-          <Card className="bg-card border-border">
-            <CardContent className="p-6 flex items-center gap-4">
-              <Loader2 className="w-6 h-6 animate-spin text-primary" />
-              <div>
-                <p className="font-medium">Analisando suas informações...</p>
-                <p className="text-sm text-muted-foreground">Nossa IA está gerando um resumo clínico para a Dra. Mayra.</p>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {aiResult && (
-          <div className="space-y-4">
-            <Card className="bg-card border-border">
-              <CardContent className="p-6 space-y-3">
-                <div className="flex items-center gap-2">
-                  <Stethoscope className="w-5 h-5 text-primary" />
-                  <h2 className="font-serif font-semibold text-lg">Resumo Clínico</h2>
-                </div>
-                <p className="text-sm text-muted-foreground whitespace-pre-wrap">{aiResult.summary}</p>
-              </CardContent>
-            </Card>
-
-            {aiResult.attention_points?.length > 0 && (
-              <Card className="bg-card border-border">
-                <CardContent className="p-6 space-y-3">
-                  <div className="flex items-center gap-2">
-                    <AlertTriangle className="w-5 h-5 text-primary" />
-                    <h2 className="font-serif font-semibold text-lg">Pontos de Atenção</h2>
-                  </div>
-                  <div className="space-y-2">
-                    {aiResult.attention_points.map((p, i) => (
-                      <div key={i} className="flex items-start gap-2">
-                        <Badge variant="outline" className={`text-xs shrink-0 mt-0.5 ${
-                          p.level === "alto" ? "border-destructive text-destructive" :
-                          p.level === "medio" ? "border-primary text-primary" :
-                          "border-secondary text-secondary"
-                        }`}>{p.level}</Badge>
-                        <p className="text-sm">{p.text}</p>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {aiResult.suggested_exams?.length > 0 && (
-              <Card className="bg-card border-border">
-                <CardContent className="p-6 space-y-3">
-                  <div className="flex items-center gap-2">
-                    <TestTube className="w-5 h-5 text-secondary" />
-                    <h2 className="font-serif font-semibold text-lg">Sugestões de Exames Iniciais</h2>
-                  </div>
-                  <div className="space-y-2">
-                    {aiResult.suggested_exams.map((e, i) => (
-                      <div key={i} className="p-3 rounded-lg bg-accent/50">
-                        <p className="text-sm font-medium">{e.name}</p>
-                        <p className="text-xs text-muted-foreground">{e.reason}</p>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
-        )}
 
         <div className="text-center">
           <Button onClick={() => navigate("/paciente/dashboard")} className="gap-2">

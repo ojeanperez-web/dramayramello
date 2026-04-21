@@ -1,6 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Stethoscope, AlertTriangle, TestTube, ClipboardList } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 
 interface Props {
   data: {
@@ -62,8 +61,6 @@ function formatValue(val: any): string {
 
 export default function AnamneseReadOnly({ data }: Props) {
   const responses = typeof data.responses === "object" ? data.responses : {};
-  const attentionPoints = Array.isArray(data.ai_attention_points) ? data.ai_attention_points : [];
-  const suggestedExams = Array.isArray(data.ai_suggested_exams) ? data.ai_suggested_exams : [];
 
   return (
     <div className="p-6 max-w-3xl mx-auto space-y-6">
@@ -76,61 +73,6 @@ export default function AnamneseReadOnly({ data }: Props) {
           <p className="text-sm text-muted-foreground">Respostas enviadas (somente leitura)</p>
         </div>
       </div>
-
-      {/* AI Summary */}
-      {data.ai_summary && (
-        <Card className="bg-card border-border">
-          <CardContent className="p-6 space-y-3">
-            <div className="flex items-center gap-2">
-              <Stethoscope className="w-5 h-5 text-primary" />
-              <h2 className="font-serif font-semibold text-lg">Resumo Clínico</h2>
-            </div>
-            <p className="text-sm text-muted-foreground whitespace-pre-wrap">{data.ai_summary}</p>
-          </CardContent>
-        </Card>
-      )}
-
-      {attentionPoints.length > 0 && (
-        <Card className="bg-card border-border">
-          <CardContent className="p-6 space-y-3">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-primary" />
-              <h2 className="font-serif font-semibold text-lg">Pontos de Atenção</h2>
-            </div>
-            <div className="space-y-2">
-              {attentionPoints.map((p: any, i: number) => (
-                <div key={i} className="flex items-start gap-2">
-                  <Badge variant="outline" className={`text-xs shrink-0 mt-0.5 ${
-                    p.level === "alto" ? "border-destructive text-destructive" :
-                    p.level === "medio" ? "border-primary text-primary" :
-                    "border-secondary text-secondary"
-                  }`}>{p.level}</Badge>
-                  <p className="text-sm">{p.text}</p>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {suggestedExams.length > 0 && (
-        <Card className="bg-card border-border">
-          <CardContent className="p-6 space-y-3">
-            <div className="flex items-center gap-2">
-              <TestTube className="w-5 h-5 text-secondary" />
-              <h2 className="font-serif font-semibold text-lg">Sugestões de Exames</h2>
-            </div>
-            <div className="space-y-2">
-              {suggestedExams.map((e: any, i: number) => (
-                <div key={i} className="p-3 rounded-lg bg-accent/50">
-                  <p className="text-sm font-medium">{e.name}</p>
-                  <p className="text-xs text-muted-foreground">{e.reason}</p>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {/* Responses breakdown */}
       {Object.entries(sectionLabels).map(([key, label]) => {
