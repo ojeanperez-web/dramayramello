@@ -15,6 +15,22 @@ serve(async (req) => {
     const { priceId } = await req.json();
     if (!priceId) throw new Error("priceId is required");
 
+    // Allowlist of valid Stripe price IDs. Any other priceId from the client is rejected.
+    const VALID_PRICE_IDS = new Set<string>([
+      "price_1T3jOm44m5fEdcfkynBXFbrK", // Essencial
+      "price_1T3j6D44m5fEdcfkdG5yPBbX", // Completo
+      "price_1T3j8V44m5fEdcfk6geqNzim", // Cuidado Total
+      "price_1T3jYl44m5fEdcfk5WNkPgA4", // Avulsa online
+      "price_1T3jZk44m5fEdcfk3D7Njs4i", // Avulsa presencial
+    ]);
+
+    if (!VALID_PRICE_IDS.has(priceId)) {
+      return new Response(JSON.stringify({ error: "Invalid priceId" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400,
+      });
+    }
+
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
       apiVersion: "2025-08-27.basil",
     });

@@ -10,6 +10,27 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    // Require an authenticated Supabase user
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Não autorizado" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const token = authHeader.replace("Bearer ", "");
+
+    const sbAuth = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+    );
+    const { data: userData, error: userErr } = await sbAuth.auth.getUser(token);
+    if (userErr || !userData?.user) {
+      return new Response(JSON.stringify({ error: "Não autorizado" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const userId = userData.user.id;
+
     const { exam_id } = await req.json();
     if (!exam_id) throw new Error("exam_id is required");
 
@@ -28,6 +49,23 @@ serve(async (req) => {
       .eq("id", exam_id)
       .single();
     if (examError || !exam) throw new Error("Exame não encontrado");
+
+    // Authorization: caller must own the exam's patient record OR be admin
+    const { data: patientOwner } = await supabase
+      .from("patients")
+      .select("user_id")
+      .eq("id", exam.patient_id)
+      .maybeSingle();
+
+    const { data: isAdmin } = await supabase.rpc("has_role", {
+      _user_id: userId, _role: "admin",
+    });
+
+    if (!patientOwner || (patientOwner.user_id !== userId && !isAdmin)) {
+      return new Response(JSON.stringify({ error: "Acesso negado" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Fetch patient
     const { data: patient } = await supabase
