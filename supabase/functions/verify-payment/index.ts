@@ -25,8 +25,42 @@ serve(async (req) => {
       apiVersion: "2025-08-27.basil",
     });
 
-    // If linkUserId is provided, just associate payment with user
+    // If linkUserId is provided, require a valid Supabase JWT and ensure
+    // the caller can only link payments to their own user account.
     if (linkUserId) {
+      const authHeader = req.headers.get("Authorization");
+      if (!authHeader?.startsWith("Bearer ")) {
+        return new Response(JSON.stringify({ error: "Não autorizado" }), {
+          status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const token = authHeader.replace("Bearer ", "");
+      const sbAuth = createClient(
+        Deno.env.get("SUPABASE_URL") ?? "",
+        Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+      );
+      const { data: userData, error: userErr } = await sbAuth.auth.getUser(token);
+      if (userErr || !userData?.user) {
+        return new Response(JSON.stringify({ error: "Não autorizado" }), {
+          status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (userData.user.id !== linkUserId) {
+        return new Response(JSON.stringify({ error: "Acesso negado" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // Only link if Stripe session email matches the authenticated user's email.
+      const session = await stripe.checkout.sessions.retrieve(sessionId);
+      const sessionEmail = session.customer_details?.email?.toLowerCase() || null;
+      const userEmail = userData.user.email?.toLowerCase() || null;
+      if (!sessionEmail || !userEmail || sessionEmail !== userEmail) {
+        return new Response(JSON.stringify({ error: "Sessão não corresponde ao usuário" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
       const { error } = await supabaseAdmin
         .from("payments")
         .update({ user_id: linkUserId })
