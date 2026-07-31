@@ -43,7 +43,9 @@ serve(async (req) => {
       mode: "payment",
       // Boleto desativado: confirmação leva 1-3 dias úteis e quebra o acesso imediato.
       // Apenas métodos com confirmação instantânea.
-      payment_method_types: ["card", "pix"],
+      // Para incluir Pix, ative "Pix" em Stripe > Configurações de pagamento e
+      // adicione "pix" à lista abaixo.
+      payment_method_types: ["card"],
       allow_promotion_codes: true,
       success_url: `${origin}/cadastro?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/#programas`,
