@@ -89,7 +89,15 @@ serve(async (req) => {
     const session = await stripe.checkout.sessions.retrieve(sessionId);
 
     if (session.payment_status !== "paid") {
-      return new Response(JSON.stringify({ verified: false, error: "Payment not completed" }), {
+      // Boleto: session stays "unpaid" until compensation (1-3 business days)
+      const isPending =
+        session.status === "open" ||
+        session.payment_status === "unpaid";
+      return new Response(JSON.stringify({
+        verified: false,
+        pending: isPending,
+        error: "Payment not completed",
+      }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 200,
       });

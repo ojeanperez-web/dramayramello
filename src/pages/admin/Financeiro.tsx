@@ -8,6 +8,7 @@ import { ptBR } from "date-fns/locale";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell, Legend } from "recharts";
+import { SignupInviteCard } from "@/components/admin/SignupInviteCard";
 
 interface Payment {
   id: string;
@@ -191,6 +192,8 @@ export default function Financeiro() {
         <h1 className="text-2xl font-serif font-bold text-foreground">Financeiro</h1>
         <p className="text-sm text-muted-foreground">Receitas e relatórios de pagamentos</p>
       </div>
+
+      <SignupInviteCard />
 
       {/* Summary cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

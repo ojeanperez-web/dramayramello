@@ -1,87 +1,37 @@
+Faz total sentido. Fluxo: boleto volta ao checkout; quando a Stripe avisar que compensou, você gera um link de convite no painel e envia ao paciente — esse link vale como pagamento confirmado e libera os créditos do plano escolhido.
 
+## O que muda
 
-# Plano: Botao WhatsApp + Analise IA de Exames
+### 1. Boleto de volta no checkout
+`create-checkout` volta a aceitar `["card", "boleto"]`. O retorno para `/cadastro?session_id=...` com boleto não confirmado continua mostrando "Pagamento não confirmado" — mas agora com um texto correto: explica que boleto leva 1–3 dias úteis e que o acesso será enviado por e-mail após a compensação.
 
-## O que sera feito
+### 2. Nova tabela de convites (`signup_invites`)
+Campos: `id`, `token` (aleatório, único), `email`, `price_id`, `product_name`, `payment_id` (opcional, vincula à venda), `created_by`, `expires_at` (7 dias), `used_at`, `used_by`.
+RLS: só admins gerenciam; leitura/validação do token acontece por edge function com service role (nenhum acesso público direto à tabela).
 
-Apos o paciente enviar um exame, duas coisas acontecem:
+### 3. Painel admin — botão "Gerar link de cadastro"
+Em **Financeiro** (e também na lista de pagamentos pendentes): botão que abre um modal com
+- e-mail do paciente,
+- seleção do plano/consulta comprada (os 5 price IDs),
+- opção de vincular a um pagamento existente.
 
-1. **Botao "Avisar a Dra. Mayra"** - abre o WhatsApp com uma mensagem pre-formatada informando que um novo exame foi enviado
-2. **Analise automatica pela Amelia (IA)** - a IA faz uma pre-analise do exame (baseada no nome do exame + contexto do paciente) e salva pontos de atencao e sugestoes de conduta, visiveis no painel da Dra.
+Ao confirmar, chama a função `create-signup-invite`, que gera o token e devolve o link pronto:
+`https://mayramello.com/cadastro?invite=TOKEN`
+com botão de copiar. A lista de convites gerados aparece abaixo, mostrando status (ativo / usado / expirado).
 
----
+### 4. Página de cadastro aceita convite
+`Cadastro.tsx` passa a aceitar `?invite=TOKEN` além de `?session_id=...`:
+- valida o token via `verify-signup-invite` (retorna e-mail e nome do produto);
+- se válido, mostra o mesmo selo verde "Acesso liberado" com o produto e o e-mail pré-preenchido;
+- após o signup, chama `redeem-signup-invite`, que (com service role) marca o convite como usado, garante o registro de paciente e **cria os créditos de consulta** usando o mesmo mapa de price_id → créditos já usado em `verify-payment` (2 online / 12 meses etc.).
 
-## Etapas
+### 5. Idempotência e segurança
+- Token de uso único, expira em 7 dias, só admin cria (JWT verificado + `has_role(auth.uid(),'admin')`).
+- Resgate idempotente: se já existirem créditos para o convite, não duplica.
+- Se o e-mail do convite diferir do e-mail do cadastro, o convite ainda é resgatado pelo token (você controla o envio), mas fica registrado o `used_by`.
 
-### 1. Migracoes no banco de dados
-
-Adicionar 3 novas colunas na tabela `exams`:
-
-- `ai_pre_analysis` (text) - resumo da pre-analise da IA
-- `ai_attention_points` (jsonb) - pontos de atencao identificados
-- `ai_suggested_conduct` (jsonb) - sugestoes de conduta
-
-### 2. Nova Edge Function: `analyze-exam`
-
-Uma funcao backend que recebe o `exam_id`, busca os dados do exame e do paciente (historico, anamnese, comorbidades), e envia para a IA (Gemini) gerar:
-
-- Pre-analise textual
-- Pontos de atencao com nivel de risco (alto/medio/baixo)
-- Sugestoes de conduta clinica
-
-Usa tool calling para retornar dados estruturados, similar ao `analyze-anamnesis` ja existente.
-
-### 3. Frontend do Paciente (`src/pages/paciente/Exames.tsx`)
-
-Apos o upload bem-sucedido:
-
-- Chamar a edge function `analyze-exam` em background para cada exame enviado
-- Exibir um **toast de sucesso** com um botao "Avisar a Dra. Mayra" que abre o WhatsApp (`https://wa.me/5519999959730?text=...`) com a mensagem:
-  > "Ola Dra., [nome do paciente] por aqui. Acabei de subir um novo exame na plataforma. Qualquer coisa estou por aqui."
-- O nome do paciente sera buscado da tabela `patients`
-
-### 4. Frontend Admin (`src/pages/admin/Exames.tsx`)
-
-Quando a Dra. selecionar um exame que ja possui pre-analise da IA:
-
-- Exibir uma secao "Pre-analise Amelia" no painel de analise com:
-  - Resumo da IA
-  - Pontos de atencao com badges coloridas por nivel de risco
-  - Sugestoes de conduta
-- Os campos de interpretacao podem ser pre-preenchidos com a analise da IA para que a Dra. revise e ajuste
-
----
-
-## Detalhes tecnicos
-
-### Edge Function `analyze-exam`
-
-```text
-Entrada: { exam_id }
-Processo:
-  1. Busca exame (nome, arquivo)
-  2. Busca paciente (nome, idade, genero, comorbidades, alergias)
-  3. Busca anamnese mais recente (se existir)
-  4. Envia para Gemini com prompt clinico
-  5. Salva resultado nas colunas ai_* do exame
-Saida: { pre_analysis, attention_points, suggested_conduct }
-```
-
-### Fluxo do usuario
-
-```text
-Paciente faz upload
-    |
-    +--> Exame salvo no banco (status: pendente)
-    |
-    +--> Edge function analyze-exam chamada em background
-    |
-    +--> Toast com botao WhatsApp aparece
-    |
-    +--> Dra. abre exame no admin e ve pre-analise da IA
-```
-
-### Configuracao necessaria
-
-- Adicionar `[functions.analyze-exam]` com `verify_jwt = false` no config.toml
-- Nenhuma nova secret necessaria (usa LOVABLE_API_KEY ja configurada)
+## Detalhes técnicos
+- Migração: `signup_invites` + GRANTs (`authenticated` só SELECT para admin via policy; `service_role` ALL) + RLS.
+- Novas edge functions: `create-signup-invite` (admin), `verify-signup-invite` (pública, só lê token), `redeem-signup-invite` (exige JWT do usuário recém-criado).
+- O mapa price_id → créditos será extraído para um módulo compartilhado em `supabase/functions/_shared/credits.ts` para não duplicar lógica entre `verify-payment`, `stripe-webhook` e o resgate.
+- Alternativa futura (não neste escopo): tratar `checkout.session.async_payment_succeeded` no webhook para automatizar tudo sem link manual.
