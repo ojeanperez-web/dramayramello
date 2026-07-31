@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { CheckCircle, ShieldAlert } from "lucide-react";
+import { CheckCircle, ShieldAlert, Clock } from "lucide-react";
 
 export default function Cadastro() {
   const [fullName, setFullName] = useState("");
