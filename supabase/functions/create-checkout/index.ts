@@ -41,11 +41,10 @@ serve(async (req) => {
     const session = await stripe.checkout.sessions.create({
       line_items: [{ price: priceId, quantity: 1 }],
       mode: "payment",
-      // Boleto desativado: confirmação leva 1-3 dias úteis e quebra o acesso imediato.
-      // Apenas métodos com confirmação instantânea.
-      // Para incluir Pix, ative "Pix" em Stripe > Configurações de pagamento e
-      // adicione "pix" à lista abaixo.
-      payment_method_types: ["card"],
+      // Boleto reativado: a confirmação leva 1-3 dias úteis. Quando compensar,
+      // a admin gera um link de convite no painel (Financeiro > Gerar link de cadastro)
+      // para liberar o acesso do paciente.
+      payment_method_types: ["card", "boleto"],
       allow_promotion_codes: true,
       success_url: `${origin}/cadastro?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/#programas`,
