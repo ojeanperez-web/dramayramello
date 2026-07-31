@@ -23,14 +23,39 @@ export default function Cadastro() {
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get("session_id");
+  const inviteToken = searchParams.get("invite");
+  const [pendingBoleto, setPendingBoleto] = useState(false);
 
   useEffect(() => {
+    if (inviteToken) {
+      verifyInvite();
+      return;
+    }
     if (!sessionId) {
       setVerifying(false);
       return;
     }
     verifyPayment();
-  }, [sessionId]);
+  }, [sessionId, inviteToken]);
+
+  const verifyInvite = async () => {
+    setVerifying(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("verify-signup-invite", {
+        body: { token: inviteToken },
+      });
+      if (error) throw error;
+      if (data?.valid) {
+        setPaymentVerified(true);
+        setProductName(data.productName || "");
+        if (data.email) setEmail(data.email);
+      }
+    } catch (err) {
+      console.error("Invite verification failed:", err);
+    } finally {
+      setVerifying(false);
+    }
+  };
 
   const verifyPayment = async () => {
     setVerifying(true);
@@ -45,6 +70,8 @@ export default function Cadastro() {
         if (data.customerEmail) {
           setEmail(data.customerEmail);
         }
+      } else if (data?.pending) {
+        setPendingBoleto(true);
       }
     } catch (err) {
       console.error("Payment verification failed:", err);
@@ -74,6 +101,17 @@ export default function Cadastro() {
       });
       setLoading(false);
       return;
+    }
+
+    // Redeem invite (boleto compensado liberado manualmente pela admin)
+    if (inviteToken) {
+      try {
+        await supabase.functions.invoke("redeem-signup-invite", {
+          body: { token: inviteToken },
+        });
+      } catch (e) {
+        console.error("Failed to redeem invite:", e);
+      }
     }
 
     // Link payment to the new user
@@ -109,7 +147,7 @@ export default function Cadastro() {
   };
 
   // No session_id — show message to pay first
-  if (!sessionId && !verifying) {
+  if (!sessionId && !inviteToken && !verifying) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <motion.div
@@ -152,6 +190,30 @@ export default function Cadastro() {
 
   // Payment not verified
   if (!paymentVerified) {
+    if (pendingBoleto) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-background px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="w-full max-w-md text-center"
+          >
+            <div className="bg-card rounded-2xl border border-border p-8 shadow-lg space-y-6">
+              <Clock className="w-12 h-12 text-primary mx-auto" />
+              <h2 className="font-serif text-2xl font-bold">Boleto gerado</h2>
+              <p className="text-muted-foreground">
+                Pagamentos por boleto levam de 1 a 3 dias úteis para serem compensados.
+                Assim que o pagamento for confirmado, enviaremos por e-mail o link para
+                você criar sua conta e acessar a plataforma.
+              </p>
+              <Button onClick={() => navigate("/")} variant="outline" className="rounded-full w-full">
+                Voltar ao início
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      );
+    }
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <motion.div
@@ -161,9 +223,13 @@ export default function Cadastro() {
         >
           <div className="bg-card rounded-2xl border border-border p-8 shadow-lg space-y-6">
             <ShieldAlert className="w-12 h-12 text-destructive mx-auto" />
-            <h2 className="font-serif text-2xl font-bold">Pagamento não confirmado</h2>
+            <h2 className="font-serif text-2xl font-bold">
+              {inviteToken ? "Link inválido ou expirado" : "Pagamento não confirmado"}
+            </h2>
             <p className="text-muted-foreground">
-              Não conseguimos confirmar seu pagamento. Tente novamente ou entre em contato conosco.
+              {inviteToken
+                ? "Este link de cadastro já foi utilizado ou expirou. Entre em contato conosco para receber um novo."
+                : "Não conseguimos confirmar seu pagamento. Tente novamente ou entre em contato conosco."}
             </p>
             <Button onClick={() => navigate("/#programas")} variant="outline" className="rounded-full w-full">
               Tentar novamente
