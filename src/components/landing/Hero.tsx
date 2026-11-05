@@ -63,14 +63,14 @@ export function Hero() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-            className="relative flex justify-center lg:col-span-5"
+            className="relative flex justify-center lg:col-span-5 lg:self-end lg:-mb-12"
           >
             <div className="relative">
               <div className="absolute left-1/2 top-1/2 h-[18rem] w-[18rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-terracotta/10 sm:h-[21rem] sm:w-[21rem] lg:h-[23rem] lg:w-[23rem]" />
               <img
                 src={draMayra}
                 alt="Dra. Mayra Mello"
-                className="relative h-[22rem] w-[15rem] rounded-t-full rounded-b-[1.75rem] object-cover object-top sm:h-[28rem] sm:w-[18rem] lg:h-[32rem] lg:w-[20rem]"
+                className="relative h-[22rem] w-[15rem] rounded-t-full rounded-b-[1.25rem] object-cover object-top sm:h-[28rem] sm:w-[18rem] lg:h-[32rem] lg:w-[20rem]"
               />
             </div>
           </motion.div>
