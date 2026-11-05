@@ -4,7 +4,7 @@ import draMayra from "@/assets/dra-mayra-1.jpeg";
 
 const metrics = [
   { value: "15+", label: "anos de experiência" },
-  { value: "UNICAMP", label: "Título de Especialista pela Associação Brasileira de Medicina de Família e Comunidade" },
+  { value: "UNICAMP", label: "Residência em medicina de família e comunidade (UNICAMP) \ne título de especialista pela Sociedade Brasileira de Medicina de Família e Comunidade\n" },
   { value: "RQE", label: "55908" },
 ];
 
