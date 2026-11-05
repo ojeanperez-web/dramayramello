@@ -80,14 +80,21 @@ export function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5 }}
-            className="flex flex-wrap items-start gap-x-14 gap-y-6 border-t border-border pt-8 lg:col-span-12"
+            className="flex flex-wrap items-start gap-x-14 gap-y-6 border-t border-border pt-8 lg:col-span-12 lg:justify-between"
           >
-            {credentials.map((c) => (
-              <div key={c.value}>
+            {credentials.map((c, i) => (
+              <div
+                key={c.value}
+                className={
+                  i === credentials.length - 1
+                    ? "lg:ml-auto lg:text-right"
+                    : undefined
+                }
+              >
                 <p className="font-display text-lg font-medium text-foreground">
                   {c.value}
                 </p>
-                <p className="mt-1 max-w-[15rem] font-body text-[11px] uppercase leading-relaxed tracking-[0.14em] text-muted-foreground">
+                <p className="mt-1 max-w-[15rem] font-body text-[11px] uppercase leading-relaxed tracking-[0.14em] text-muted-foreground lg:max-w-none">
                   {c.label}
                 </p>
               </div>
