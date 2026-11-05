@@ -70,7 +70,7 @@ export function Hero() {
             </div>
             {/* Floating card */}
             <div className="absolute -bottom-6 -left-6 bg-card rounded-2xl p-5 shadow-xl border border-border">
-              <p className="text-sm font-medium text-foreground">CRM ativo</p>
+              <p className="text-sm font-medium text-foreground">CRMSP 147045</p>
               <p className="text-xs text-muted-foreground">Medicina de Família e Comunidade</p>
             </div>
           </motion.div>
