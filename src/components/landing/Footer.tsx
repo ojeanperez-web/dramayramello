@@ -17,6 +17,7 @@ export function Footer() {
           <div>
             <h3 className="font-serif text-2xl font-semibold">Dra. Mayra Mello</h3>
             <p className="text-sm text-background/50 mt-1">Medicina de Família e Comunidade</p>
+            <p className="text-xs text-background/50 mt-1">CRMSP 147045 · RQE 55908</p>
           </div>
 
           {/* Nav links */}
