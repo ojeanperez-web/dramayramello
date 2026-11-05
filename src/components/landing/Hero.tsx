@@ -87,7 +87,7 @@ export function Hero() {
                 key={c.value}
                 className={
                   i === credentials.length - 1
-                    ? "lg:ml-auto lg:text-right"
+                    ? "lg:text-right"
                     : undefined
                 }
               >
