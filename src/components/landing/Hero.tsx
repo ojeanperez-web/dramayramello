@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import draMayra from "@/assets/dra-mayra-1.jpeg";
 
 const metrics = [
-  { value: "15+", label: "anos de experiência em saúde pública" },
+  { value: "15+", label: "anos de experiência" },
   { value: "UNICAMP", label: "Título de Especialista pela Associação Brasileira de Medicina de Família e Comunidade" },
   { value: "RQE", label: "55908" },
 ];
