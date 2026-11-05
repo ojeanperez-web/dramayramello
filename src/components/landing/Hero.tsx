@@ -16,7 +16,7 @@ export function Hero() {
   return (
     <section className="relative flex min-h-screen items-center overflow-hidden pt-28 pb-20">
       <div className="container mx-auto px-4 lg:px-8 relative z-10">
-        <div className="grid items-center gap-16 lg:grid-cols-12 lg:gap-10">
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-x-12">
           {/* Text */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -56,19 +56,6 @@ export function Hero() {
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </button>
             </div>
-
-            <div className="mt-16 flex flex-wrap items-start gap-x-12 gap-y-6 border-t border-border pt-7">
-              {credentials.map((c) => (
-                <div key={c.value}>
-                  <p className="font-display text-lg font-medium text-foreground">
-                    {c.value}
-                  </p>
-                  <p className="mt-1 max-w-[14rem] font-body text-[11px] uppercase tracking-[0.14em] leading-relaxed text-muted-foreground">
-                    {c.label}
-                  </p>
-                </div>
-              ))}
-            </div>
           </motion.div>
 
           {/* Image */}
@@ -79,13 +66,32 @@ export function Hero() {
             className="relative flex justify-center lg:col-span-5"
           >
             <div className="relative">
-              <div className="absolute left-1/2 top-10 h-[19rem] w-[19rem] -translate-x-1/2 rounded-full bg-terracotta/10 sm:h-[21rem] sm:w-[21rem]" />
+              <div className="absolute left-1/2 top-1/2 h-[18rem] w-[18rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-terracotta/10 sm:h-[21rem] sm:w-[21rem] lg:h-[23rem] lg:w-[23rem]" />
               <img
                 src={draMayra}
                 alt="Dra. Mayra Mello"
-                className="relative h-[26rem] w-[17rem] rounded-t-full rounded-b-[2rem] object-cover object-top sm:h-[30rem] sm:w-[19rem]"
+                className="relative h-[22rem] w-[15rem] rounded-t-full rounded-b-[1.75rem] object-cover object-top sm:h-[28rem] sm:w-[18rem] lg:h-[32rem] lg:w-[20rem]"
               />
             </div>
+          </motion.div>
+
+          {/* Credentials */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.5 }}
+            className="flex flex-wrap items-start gap-x-14 gap-y-6 border-t border-border pt-8 lg:col-span-12"
+          >
+            {credentials.map((c) => (
+              <div key={c.value}>
+                <p className="font-display text-lg font-medium text-foreground">
+                  {c.value}
+                </p>
+                <p className="mt-1 max-w-[15rem] font-body text-[11px] uppercase leading-relaxed tracking-[0.14em] text-muted-foreground">
+                  {c.label}
+                </p>
+              </div>
+            ))}
           </motion.div>
         </div>
       </div>
