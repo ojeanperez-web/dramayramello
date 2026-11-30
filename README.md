@@ -1,63 +1,76 @@
-# Dra. Mayra Mello — Os dois olhares do cuidado
+# Dra. Mayra Mello: two ways of looking at care
 
-**Medicina que cuide de você ao longo de toda sua vida.**
+A Family Medicine platform designed around one idea: **the same person needs to be welcomed and understood at the same time.**
 
-A plataforma da Dra. Mayra Mello nasce de uma ideia simples: cuidar de uma pessoa exige tanto a sensibilidade de escutar quanto o rigor de compreender sua saúde. Não são caminhos opostos. São dois olhares sobre a mesma história.
+The patient sees a warm, calm space that listens. The doctor sees a clear, objective workspace that supports decisions. Same data, same person, two views, each built for what that side actually needs.
 
-O **olhar acolhedor** dá ao paciente espaço para ser ouvido. O **olhar técnico** organiza as informações para apoiar a médica. A tecnologia conecta esses momentos, sem substituir a relação médico-paciente.
+**Live app:** https://dramayramello.lovable.app
 
-**Site:** https://mayramello.com
+> 🇧🇷 [Resumo em português](#resumo-em-português) no final.
 
-## O olhar acolhedor: antes de um quadro clínico, uma pessoa
+---
 
-Quem procura atendimento pode chegar com dúvidas, insegurança ou uma história difícil de contar. A experiência do paciente foi pensada para receber essa pessoa com calma, respeito e proximidade.
+## Why this exists
 
-Os tons quentes de terracota, creme e sálvia, a tipografia amigável e os movimentos suaves ajudam a criar uma presença menos impessoal. A linguagem é próxima e acessível: o cuidado começa também na maneira de conversar.
+A patient often arrives fragile. Long forms, medical jargon and raw AI output can make that worse. A doctor, on the other hand, needs organized information fast to decide well.
 
-Esse olhar aparece em decisões concretas:
+Most health software picks one side. This project tries to hold both:
 
-- **Uma história contada aos poucos.** A anamnese é dividida em oito etapas, permitindo organizar os relatos sem concentrar todas as perguntas em uma única tela.
-- **Privacidade com sensibilidade.** As perguntas sobre renda familiar foram retiradas por serem especialmente delicadas no ambiente online.
-- **Respostas, não interpretações clínicas.** Após a anamnese, o paciente pode rever o que respondeu. O resumo clínico, os pontos de atenção e as sugestões de exames produzidos pela IA ficam na área da médica, evitando apresentar interpretações automáticas como conclusões ao paciente.
-- **Acolhimento com limites claros.** A Amélia escuta a demanda e reúne informações, sem diagnosticar, prescrever ou decidir se alguém será atendido.
-- **Continuidade no acesso.** Após a compensação de um boleto, a médica pode gerar e enviar um link de cadastro com os créditos do plano, permitindo que o paciente siga sua jornada.
-
-O objetivo é que a pessoa encontre um espaço para contar sua história, e não apenas preencher campos.
-
-## O olhar técnico: informação organizada para cuidar melhor
-
-Do outro lado do atendimento, a médica precisa transformar relatos, antecedentes e exames em uma compreensão clínica da pessoa. Para isso, sua área prioriza clareza, leitura e organização.
-
-O visual claro, as informações agrupadas e a navegação objetiva servem a uma necessidade diferente da experiência do paciente: facilitar a consulta à história e a gestão do acompanhamento.
-
-- **Anamnese com apoio à leitura clínica.** Além das respostas originais, a médica recebe um resumo estruturado, pontos de atenção e sugestões de exames gerados por IA.
-- **Exames com leitura inicial.** A pré-análise ajuda a organizar o material enviado pelo paciente para avaliação médica.
-- **Gestão do acompanhamento.** Agenda, pacientes, registros clínicos, créditos e financeiro ficam reunidos na área administrativa, incluindo a geração de links de cadastro.
-- **Acesso protegido.** Os dados de cada paciente têm acesso restrito, a área administrativa é reservada e os arquivos são mantidos em armazenamento privado.
-
-A inteligência artificial atua como apoio à organização e à leitura das informações. **A avaliação, a interpretação e as decisões de cuidado continuam sendo da médica.**
-
-## Dois olhares, uma única relação de cuidado
-
-Na Medicina de Família e Comunidade, a pessoa não se resume a um órgão, um sintoma ou uma fase da vida. Sua história, seus vínculos, seus hábitos e seu contexto também fazem parte do cuidado.
-
-A plataforma traduz essa visão em duas experiências complementares:
-
-| Dimensão | Paciente: olhar acolhedor | Médica: olhar técnico |
+| | Patient (welcoming view) | Doctor (technical view) |
 |---|---|---|
-| Prioridade | Ser ouvido com respeito e proximidade | Ter clareza para avaliar e acompanhar |
-| Visual | Tons quentes e tipografia amigável | Ambiente claro e informação organizada |
-| Anamnese | Relata sua história e revê suas respostas | Consulta respostas e apoio à síntese clínica |
-| Inteligência artificial | Amélia acolhe e coleta informações | Resumos, pontos de atenção e pré-análise de exames |
-| Continuidade | Acesso às etapas do seu acompanhamento | Gestão da agenda e da história clínica |
+| **Feeling** | Being heard, feeling safe | Having clarity to decide |
+| **Visual** | Warm terracotta and cream, rounded type, soft motion | Clean background, information in cards |
+| **Anamnesis** | Answers in short steps and can review them | Sees answers plus an AI clinical summary |
+| **AI** | Amélia welcomes and guides | Summary, attention points, suggested exams |
 
-**O mesmo cuidado, dois jeitos de olhar: um que acolhe a pessoa, outro que sustenta a decisão médica.**
+In Family Medicine, caring means listening and knowing at the same time. The platform separates those two moments without separating them from the person.
 
-## Desenvolvimento
+## Design decisions (the "why" behind the code)
 
-Projeto desenvolvido com React, TypeScript e Vite, usando Lovable Cloud para os serviços de autenticação, dados e armazenamento.
+**For the patient**
+- **8 short anamnesis steps** (personal data, main complaint, personal history, family history, lifestyle, mental health, gender health, systems review). A life story is told little by little, without overload.
+- **No income questions.** We removed family income from the form: too sensitive for an online setting, and not needed for the first consultation.
+- **No exposed diagnoses.** The AI clinical summary is never shown in the patient interface, to avoid anxiety and misinterpretation. The patient only sees their own answers.
+- **Amélia, the assistant.** Welcomes questions, explains, and points to the next step. She is instructed never to replace the consultation.
+- **A simple path:** choose a plan, pay, sign up, book. Patients who pay by boleto receive a signup link as soon as the payment clears, so nobody gets lost waiting.
+- **First-person, human language** ("Sou uma Médica de Família..."), no jargon.
 
-Para executar localmente, instale Node.js e npm, configure as variáveis de ambiente necessárias e rode:
+**For the doctor**
+- **Automatic clinical summary** at the end of the anamnesis: structured summary, attention points and suggested exams.
+- **Exam pre-analysis:** uploaded exams arrive with an initial reading.
+- **Full management:** schedule, patients, credits, finances and signup-link generation.
+
+## Security and privacy
+
+- Row-level security on every patient table: each patient can only access their own records.
+- The doctor's area is restricted to the admin role, with a policy that blocks role self-escalation.
+- Exam files live in private storage buckets.
+- Signup is invite-based after payment confirmation (single-use invite links).
+- Secrets (Stripe, service keys, AI gateway) live only in server-side environment variables. The `.env` in the frontend holds only the public Supabase key.
+
+## Stack
+
+- **Frontend:** React, Vite, TypeScript, Tailwind CSS, shadcn/ui
+- **Backend:** Supabase (Postgres with RLS, Auth, Storage, Edge Functions on Deno)
+- **Payments:** Stripe Checkout (card and boleto) with webhook verification
+- **AI:** LLM calls through server-side Edge Functions only (never from the browser)
+- Built with [Lovable](https://lovable.dev); code in English, interface in Brazilian Portuguese
+
+## Project structure
+
+```text
+src/
+  pages/paciente/      patient area: dashboard, anamnesis, exams, booking, history, Amélia
+  pages/admin/         doctor area: dashboard, patients, schedule, exams, credits, finances
+  components/anamnese/ the 8 anamnesis steps
+  components/admin/    clinical record, patient modal, signup invites
+supabase/
+  functions/           amelia-chat, amelia-summarize, analyze-anamnesis, analyze-exam,
+                       create-checkout, stripe-webhook, verify-payment, signup invites
+  migrations/          database schema and access policies
+```
+
+## Running locally
 
 ```sh
 git clone https://github.com/ojeanperez-web/dramayramello.git
@@ -66,4 +79,33 @@ npm install
 npm run dev
 ```
 
-O repositório contém o código da aplicação; dados de pacientes, arquivos privados e credenciais não fazem parte desta documentação.
+You will need your own Supabase project (apply the migrations in `supabase/migrations`) and, for payments and AI, your own Stripe keys and LLM provider configured as Edge Function secrets.
+
+## Roadmap
+
+- Move AI-generated fields (clinical summary, exam pre-analysis) to a doctor-only table, so the "summary only for the doctor" rule is enforced by the database and not only by the interface
+- Extract a **generic, unbranded template**: a stepwise anamnesis with patient and professional views, ready for small clinics to adapt
+- English translation of the interface
+- Tests for access policies
+
+Contributions, questions and ideas are welcome. Open an issue.
+
+## Author
+
+Built by **Jeân Carlos Perez** ([@ojeanperez](https://instagram.com/ojeanperez)), communications professional and no-code builder in Campinas, Brazil, together with Dra. Mayra Mello, Family and Community Physician.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+---
+
+## Resumo em português
+
+Plataforma de Medicina de Família pensada com **dois olhares sobre a mesma pessoa**: o acolhedor, voltado ao paciente, e o técnico, voltado à médica.
+
+O paciente encontra um visual quente, linguagem humana, uma anamnese em 8 etapas curtas, nenhuma pergunta sobre renda e a Amélia, uma assistente que acolhe sem substituir a consulta. O resumo clínico gerado pela IA não aparece para ele, evitando ansiedade e interpretações erradas.
+
+A médica encontra um ambiente claro e objetivo: resumo clínico automático, pontos de atenção, sugestão de exames, pré-análise dos exames enviados e gestão completa de agenda, pacientes, créditos e financeiro.
+
+O mesmo cuidado, dois jeitos de olhar: um que acolhe a pessoa, outro que sustenta a decisão médica.
